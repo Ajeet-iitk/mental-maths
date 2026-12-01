@@ -37,6 +37,8 @@
 - 🌗 **Day / Night mode** with a circular-reveal transition (follows your device by default)
 - 🎵 **Music studio**: three generative tracks (Calm Focus, Lo-fi Flow, Energy Drive) synthesised live with WebAudio, with volume controls and a visualiser. No audio files, no copyright.
 - 🔊 Synthesised sound effects, haptics on phones
+- 🎛 **"Neon Lab" interface**: tactile 3D keycap buttons that press down (with shine sweep, ripples and magnetic pull), a custom glowing cursor orb with a trailing ring that sheds maths-symbol sparks, headings that "decode" from scrambled symbols, aurora + film-grain backdrop, spotlight cards with rotating gradient borders, scroll-reveal animations and a live maths-fact ticker
+- ⌨️ **Any keyboard works**: laptop keys, the on-screen keypad, or your phone's own keyboard (choose in Settings → Answer input)
 - ✨ Living background: floating maths symbols that dodge your cursor, twinkling stars and shooting stars at night, confetti on great rounds
 - 🧭 **Explore** page that lists everything, with search, filters and tilt-on-hover cards
 - 📲 Installable PWA, fully offline
@@ -57,11 +59,12 @@ python -m http.server 8000     # then open http://localhost:8000
 ## 🗂 Structure
 | File | Purpose |
 |---|---|
-| `index.html`, `style.css` | App shell, responsive layout, themes |
+| `index.html`, `style.css`, `theme.css`, `fonts.css` | App shell, responsive layout, themes, "Neon Lab" styling, self-hosted fonts |
 | `gen.js` | Question generators for all 14 exercises (pure logic, unit-testable in Node) |
 | `app.js` | Sessions, adaptive engine, scoring, stats, badges, settings, Explore |
 | `audio.js` | Procedural music + sound effects (WebAudio) |
-| `bg.js` | Animated canvas background and confetti |
+| `bg.js` | Animated canvas background, symbol sparks and confetti |
+| `fx.js` | Custom cursor, magnetic buttons, ripples, text decode, scroll reveal |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install metadata |
 
 ## 🔒 Privacy

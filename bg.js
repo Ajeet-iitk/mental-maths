@@ -41,8 +41,8 @@
     for (let i = conf.length - 1; i >= 0; i--) {
       const p = conf[i]; p.vy += .00045 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.life -= dt;
       if (p.life <= 0 || p.y > H + 20) { conf.splice(i, 1); continue; }
-      c.save(); c.globalAlpha = Math.min(1, p.life / 400); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
-      if (p.t) { c.font = '700 22px sans-serif'; c.fillText(p.t, 0, 0); } else c.fillRect(-4, -2, 8, 4); c.restore();
+      c.save(); c.globalAlpha = Math.min(1, p.life / 400) * (p.a || 1); c.translate(p.x, p.y); c.rotate(p.r); c.fillStyle = p.c;
+      if (p.t) { c.font = `700 ${p.sz || 22}px sans-serif`; c.fillText(p.t, 0, 0); } else c.fillRect(-4, -2, 8, 4); c.restore();
     }
     c.globalAlpha = 1;
   }
@@ -56,6 +56,10 @@
   addEventListener('resize', size);
   window.BG = {
     setNight(n) { night = n; },
+    spark(x, y, n = 1, burst) {
+      if (reduce || conf.length > 260) return; const cols = ['#ff4fa3', '#22e4ff', '#ffb347', '#8d74ff'];
+      for (let i = 0; i < n; i++) conf.push({ x, y, vx: rnd(-.1, .1) * (burst ? 6 : 1), vy: rnd(-.22, .03) * (burst ? 6 : 1) - (burst ? .12 : 0), r: 0, vr: rnd(-.01, .01), c: cols[(Math.random() * 4) | 0], life: burst ? rnd(500, 900) : rnd(450, 700), t: SYM[(Math.random() * SYM.length) | 0], sz: burst ? 18 : 13, a: burst ? 1 : .6 });
+    },
     dim(v) { calm = v ? .45 : 1; },
     confetti(n = 70) {
       if (reduce) return;
