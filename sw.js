@@ -1,5 +1,5 @@
-const V = 'mm-v1';
-const FILES = ['./', 'index.html', 'style.css', 'gen.js', 'audio.js', 'bg.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+const V = 'mm-v2';
+const FILES = ['./', 'index.html', 'style.css', 'fonts.css', 'fonts/Orbitron.woff2', 'fonts/Exo2.woff2', 'gen.js', 'audio.js', 'bg.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
 // network-first so updates arrive quickly, cache fallback for offline

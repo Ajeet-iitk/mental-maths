@@ -11,7 +11,7 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, theme: 'auto', sound: true, haptic: true, music: .5, sfx: .7, track: 'calm' },
+    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', sound: true, haptic: true, music: .5, sfx: .7, track: 'calm' },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0
   });
   let D;
@@ -251,11 +251,21 @@
       <div class="opb">${['+', '−', '×', '÷', '(', ')'].map(o => `<button data-o="${o}">${o}</button>`).join('')}<button class="half" data-k="bk">⌫ Undo</button><button class="wide" data-k="ok">Check ✓</button><button class="half" data-k="skip" style="grid-column:1/-1;min-height:40px">Show solution ↷</button></div>`;
     } else {
       const ex = (q.neg || q.dec) ? `${q.neg ? '<button data-k="-" class="fn">−</button>' : '<span></span>'}<span></span>${q.dec ? '<button data-k="." class="fn">.</button>' : '<span></span>'}` : '';
-      A.innerHTML = `<div class="disp empty" id="disp">your answer</div><div class="keys">${ex}${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button class="fn" data-k="bk">⌫</button><button data-k="0">0</button><button class="fn" data-k="clr">C</button><button class="wide" data-k="ok">Submit ↵</button></div>`;
+      const im = D.settings.input, touch = matchMedia('(pointer:coarse)').matches, native = im === 'native' || im === 'both' || (im === 'auto' && !touch), pad = im !== 'native';
+      const field = native ? `<input class="disp" id="ans" type="text" inputmode="${q.neg ? 'text' : q.dec ? 'decimal' : 'numeric'}" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="type your answer" aria-label="Your answer">` : `<div class="disp empty" id="disp">your answer</div>`;
+      A.innerHTML = `${field}${pad ? `<div class="keys">${ex}${[7, 8, 9, 4, 5, 6, 1, 2, 3].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button class="fn" data-k="bk">⌫</button><button data-k="0">0</button><button class="fn" data-k="clr">C</button><button class="wide" data-k="ok">Submit ↵</button></div>` : '<button class="btn big nextb" data-k="ok">Submit ↵</button>'}`;
+      const a = $('#ans'); if (a) { if (im !== 'both' || !touch) a.focus({ preventScroll: true }); a.addEventListener('input', onNative); }
     }
     S.qStart = performance.now(); S.inputting = true;
   }
+  function onNative(e) {
+    if (!S || S.locked || !S.inputting) return; const q = S.q; let v = e.target.value.replace(/[−–]/g, '-').replace(/,/g, '.').replace(/[^0-9.\-]/g, '');
+    v = v.replace(/(?!^)-/g, ''); if (!q.neg) v = v.replace('-', ''); if (!q.dec) v = v.replace(/\./g, ''); else v = v.replace(/(\..*)\./g, '$1');
+    e.target.value = v.slice(0, 13); S.buf = e.target.value; sfx('key');
+    if (D.settings.autoSubmit && !q.dec && !q.tol && q.answer >= 0 && /^\d+$/.test(S.buf) && S.buf.length === String(q.answer).length) submitNum();
+  }
   function setDisp() {
+    const a = $('#ans'); if (a && S.q.kind !== 'expr') { a.value = S.buf; return; }
     const d = $('#disp'); if (!d) return; const q = S.q;
     if (q.kind === 'expr') { d.textContent = S.tok.map(t => t.v).join(' ') || 'tap numbers & operators'; d.classList.toggle('empty', !S.tok.length); $$('#chips button').forEach((b, i) => b.disabled = S.tok.some(t => t.i === i)); }
     else { d.textContent = S.buf || 'your answer'; d.classList.toggle('empty', !S.buf); }
@@ -354,12 +364,21 @@
   });
   document.addEventListener('keydown', e => {
     if (view !== 'play' || !S || S.over || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key;
+    if (e.target.id === 'ans' && k !== 'Enter') return;
     if (S.mode === 'nback') { if (k === ' ' || k === 'm' || k === 'ArrowRight') { e.preventDefault(); nbRespond(true); } else if (k === 'n' || k === 'ArrowLeft') nbRespond(false); return; }
     if (k === 'Enter' || (S.locked && k === ' ')) { e.preventDefault(); return press('ok'); }
     if (k === 'Escape') return;
     const q = S.q; if (!q) return;
     if (q.kind === 'choice') { if (S.inputting && (k === '1' || k === 'a' || k === 'ArrowLeft')) resolve(q.answer === 'A', 'A'); else if (S.inputting && (k === '2' || k === 'b' || k === 'ArrowRight')) resolve(q.answer === 'B', 'B'); return; }
-    if (q.kind === 'expr') { if (k === 'Backspace') press('bk'); else if (S.inputting && '+-*/()'.includes(k) && k.length === 1) { S.tok.push({ v: { '-': '−', '*': '×', '/': '÷' }[k] || k }); setDisp(); } return; }
+    if (q.kind === 'expr') {
+      if (S.inputting && /^\d$/.test(k)) {
+        const last = S.tok[S.tok.length - 1], comb = last && last.kb ? String(last.v) + k : null;
+        if (comb) { const i = q.nums.findIndex((n, j) => String(n) === comb && !S.tok.some(t => t.i === j && t !== last)); if (i >= 0) { S.tok.pop(); S.tok.push({ v: q.nums[i], i, kb: 1 }); setDisp(); return; } }
+        const i = q.nums.findIndex((n, j) => String(n) === k && !S.tok.some(t => t.i === j));
+        if (i >= 0 && !(last && last.i != null)) { S.tok.push({ v: q.nums[i], i, kb: 1 }); setDisp(); sfx('key'); }
+        return;
+      }
+      if (k === 'Backspace') press('bk'); else if (S.inputting && '+-*/()'.includes(k) && k.length === 1) { S.tok.push({ v: { '-': '−', '*': '×', '/': '÷' }[k] || k }); setDisp(); } return; }
     if (/^\d$/.test(k)) press(k); else if (k === 'Backspace') press('bk'); else if (k === '-') press('-'); else if (k === '.' || k === ',') press('.'); else if (k === 'Delete') press('clr');
   });
   $('#quit').onclick = () => { if (!S) return go('home'); if (S.log.length) end(); else { endSilent(); W = null; go('home'); } };
@@ -451,12 +470,13 @@
       <div class="fld"><div><b>Timer per question</b><small>Classic format · countdown bar &amp; ticking</small></div>${sel('perQ', [[0, 'Off'], [5, '5 s'], [8, '8 s'], [10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '60 s']])}</div>
       <div class="fld"><div><b>Sprint length</b><small>Total countdown</small></div>${sel('sprint', [[30, '30 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min'], [300, '5 min']])}</div>
       <div class="fld"><div><b>Flash speed</b><small>Flash Total exercise</small></div>${sel('flash', [[1.5, 'Slower'], [1, 'Normal'], [.75, 'Faster'], [.5, 'Insane']])}</div>
+      <div class="fld"><div><b>Answer input</b><small>Auto = on-screen keypad on phones, keyboard on laptops</small></div>${sel('input', [['auto', 'Auto'], ['keypad', 'On-screen keypad'], ['native', 'Device keyboard'], ['both', 'Both']])}</div>
       ${sw('adapt', 'Adaptive difficulty', 'Auto-raise / lower the level as you play')}
       ${sw('autoSubmit', 'Auto-submit answers', 'Submit as soon as you type enough digits (faster)')}
       ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
       ${sw('haptic', 'Vibration', 'Haptic feedback on phones')}
       <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', '☀️ Day'], ['dark', '🌙 Night']])}</div></div>
-    <div class="card sec"><h3>⌨️ Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign & decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Enter</b> to continue after a mistake</p></div>
+    <div class="card sec"><h3>⌨️ Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Type with your laptop or phone keyboard · Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign & decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Enter</b> to continue after a mistake</p></div>
     <div class="card sec"><h3>💾 Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">⬇ Export</button><button class="btn ghost small" id="imp">⬆ Import</button><button class="btn ghost small" id="rst" style="color:var(--bad)">🗑 Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
     $('#v-settings').onchange = e => {
       const k = e.target.dataset.s; if (!k) return; const el = e.target; s[k] = el.type === 'checkbox' ? el.checked : (isNaN(el.value) ? el.value : +el.value);
