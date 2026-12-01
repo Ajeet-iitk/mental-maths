@@ -1,0 +1,104 @@
+/* Mental Maths — procedural music + sound effects (WebAudio, no audio files) */
+(function () {
+  'use strict';
+  const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+  const TRACKS = {
+    calm:  { name: '🌿 Calm Focus',   bpm: 62,  root: 60, wave: 'sine',     prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 7]], drums: 0, density: .55, lp: 2400 },
+    flow:  { name: '☕ Lo-fi Flow',    bpm: 78,  root: 60, wave: 'triangle', prog: [[2, 5, 9, 12], [-5, -1, 2, 5], [0, 4, 7, 11], [-3, 0, 4, 7]], drums: 1, density: .7,  lp: 1800 },
+    drive: { name: '⚡ Energy Drive',  bpm: 112, root: 57, wave: 'sawtooth', prog: [[0, 3, 7], [-4, 0, 3], [-9, -5, -2], [-7, -3, 0]],           drums: 2, density: .85, lp: 3200 }
+  };
+  let ctx, master, music, sfx, delay, analyser, filt;
+  let playing = false, track = 'calm', step = 0, nextT = 0, timer = 0;
+  let vol = { m: .5, s: .7 };
+
+  function init() {
+    if (ctx) return true;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = .9;
+    const comp = ctx.createDynamicsCompressor(); master.connect(comp); comp.connect(ctx.destination);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 64; master.connect(analyser);
+    music = ctx.createGain(); music.gain.value = vol.m * .5;
+    filt = ctx.createBiquadFilter(); filt.type = 'lowpass'; filt.frequency.value = 2400; filt.Q.value = .5;
+    music.connect(filt); filt.connect(master);
+    delay = ctx.createDelay(1); delay.delayTime.value = .375;
+    const fb = ctx.createGain(); fb.gain.value = .34; delay.connect(fb); fb.connect(delay);
+    const dg = ctx.createGain(); dg.gain.value = .4; delay.connect(dg); dg.connect(filt);
+    sfx = ctx.createGain(); sfx.gain.value = vol.s * .5; sfx.connect(master);
+    return true;
+  }
+  function note(f, t, dur, type, g, dest, send) {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = type; o.frequency.value = f;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + Math.min(.04, dur / 3));
+    e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(e); e.connect(dest || music); if (send) e.connect(delay);
+    o.start(t); o.stop(t + dur + .05);
+  }
+  function pad(f, t, dur, g) {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = f; o.detune.value = (Math.random() - .5) * 8;
+    e.gain.setValueAtTime(0, t); e.gain.linearRampToValueAtTime(g, t + dur * .35); e.gain.linearRampToValueAtTime(0, t + dur);
+    o.connect(e); e.connect(music); o.start(t); o.stop(t + dur + .05);
+  }
+  let noiseBuf;
+  function noise(t, dur, g, hp) {
+    if (!noiseBuf) { noiseBuf = ctx.createBuffer(1, ctx.sampleRate * .5, ctx.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ctx.createBufferSource(), e = ctx.createGain(), f = ctx.createBiquadFilter();
+    s.buffer = noiseBuf; f.type = 'highpass'; f.frequency.value = hp; e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    s.connect(f); f.connect(e); e.connect(music); s.start(t); s.stop(t + dur);
+  }
+  function kick(t, g) {
+    const o = ctx.createOscillator(), e = ctx.createGain();
+    o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(40, t + .12);
+    e.gain.setValueAtTime(g, t); e.gain.exponentialRampToValueAtTime(.0001, t + .25);
+    o.connect(e); e.connect(music); o.start(t); o.stop(t + .3);
+  }
+  function schedule() {
+    const T = TRACKS[track], sd = 60 / T.bpm / 2;
+    while (nextT < ctx.currentTime + .25) {
+      const s = step % 8, bar = Math.floor(step / 8) % 4, ch = T.prog[bar], t = nextT;
+      if (s === 0) { ch.forEach(n => pad(mtof(T.root + n), t, sd * 8, .07)); note(mtof(T.root + ch[0] - 24), t, sd * 6, 'sine', .22); }
+      if (s === 4 && T.drums) note(mtof(T.root + ch[0] - 24), t, sd * 3, 'sine', .16);
+      if (Math.random() < T.density && (s % 2 === 0 || T.drums === 2 || Math.random() < .35)) {
+        const n = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < .35 ? 12 : 0) + 12;
+        note(mtof(T.root + n), t, sd * (T.drums === 2 ? 1.2 : 2.6), T.wave, T.drums === 2 ? .06 : .09, music, true);
+      }
+      if (T.drums) {
+        if (s === 0 || s === 4 || (T.drums === 2 && s % 2 === 0)) kick(t, T.drums === 2 ? .5 : .32);
+        if (s % 2 === 1) noise(t, .05, .08, 7000);
+        if (s === 2 || s === 6) noise(t, .12, .1, 1800);
+      }
+      nextT += sd; step++;
+    }
+  }
+  function apply() { if (!ctx) return; music.gain.value = vol.m * .5; sfx.gain.value = vol.s * .5; filt.frequency.value = TRACKS[track].lp; }
+  const A = {
+    tracks: TRACKS, get playing() { return playing; }, get track() { return track; },
+    setVol(m, s) { if (m != null) vol.m = m; if (s != null) vol.s = s; apply(); },
+    setTrack(k) { if (TRACKS[k]) { track = k; step = 0; apply(); } },
+    play() { if (!init()) return false; if (ctx.state === 'suspended') ctx.resume(); if (playing) return true; playing = true; nextT = ctx.currentTime + .1; step = 0; apply(); timer = setInterval(schedule, 80); return true; },
+    pause() { playing = false; clearInterval(timer); },
+    toggle() { A.playing ? A.pause() : A.play(); return playing; },
+    next() { const k = Object.keys(TRACKS); A.setTrack(k[(k.indexOf(track) + 1) % k.length]); return track; },
+    analyser() { return analyser; },
+    suspend() { if (ctx && playing) ctx.suspend(); }, resume() { if (ctx && playing) ctx.resume(); },
+    /* sound effects — each safe to call before the user has enabled audio */
+    sfx(kind) {
+      if (vol.s <= 0 || !init()) return; if (ctx.state === 'suspended') ctx.resume();
+      const t = ctx.currentTime;
+      switch (kind) {
+        case 'ok': note(660, t, .14, 'triangle', .5, sfx); note(990, t + .07, .2, 'triangle', .45, sfx); break;
+        case 'bad': note(150, t, .28, 'sawtooth', .3, sfx); note(110, t + .08, .3, 'sawtooth', .25, sfx); break;
+        case 'key': note(520, t, .04, 'sine', .25, sfx); break;
+        case 'tick': note(900, t, .03, 'square', .12, sfx); break;
+        case 'up': [523, 659, 784, 1047].forEach((f, i) => note(f, t + i * .08, .25, 'triangle', .4, sfx)); break;
+        case 'down': [523, 392, 330].forEach((f, i) => note(f, t + i * .1, .2, 'triangle', .3, sfx)); break;
+        case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, t + i * .09, .4, 'triangle', .4, sfx)); break;
+        case 'flash': note(780, t, .08, 'sine', .3, sfx); break;
+        case 'click': note(380, t, .05, 'triangle', .25, sfx); break;
+      }
+    }
+  };
+  window.Snd = A;
+})();

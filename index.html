@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mental Maths — train your brain</title>
+<meta name="description" content="Free mental maths trainer: 14 research-based exercises, adaptive difficulty, daily workout, timers, music and stats. Works offline.">
+<meta name="theme-color" content="#0b1020">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<script>try{var t=JSON.parse(localStorage.getItem('mm_v1')).settings.theme;if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<header id="top">
+  <a class="logo" href="#home" aria-label="Mental Maths home"><svg viewBox="0 0 32 32" width="30" height="30"><use href="icon.svg#mark"/></svg><span>Mental<b>Maths</b></span></a>
+  <nav id="nav" aria-label="Main">
+    <a href="#home" data-v="home"><i>🏋️</i><span>Train</span></a>
+    <a href="#explore" data-v="explore"><i>🧭</i><span>Explore</span></a>
+    <a href="#stats" data-v="stats"><i>📈</i><span>Progress</span></a>
+    <a href="#learn" data-v="learn"><i>🔬</i><span>Science</span></a>
+    <a href="#settings" data-v="settings"><i>⚙️</i><span>Settings</span></a>
+    <span class="navglow" id="navglow"></span>
+  </nav>
+  <div class="tools">
+    <button id="musicBtn" class="ibtn" aria-label="Music controls" aria-expanded="false"><span class="eq"><i></i><i></i><i></i><i></i></span></button>
+    <button id="themeBtn" class="ibtn" aria-label="Toggle day / night"><span class="sun">☀️</span><span class="moon">🌙</span></button>
+  </div>
+</header>
+
+<div id="music" class="panel" hidden>
+  <div class="ph"><b>Music studio</b><button class="x" data-close="music" aria-label="Close">✕</button></div>
+  <p class="muted sm">Generated live in your browser — no downloads, no copyright.</p>
+  <div class="row"><button id="mPlay" class="btn small">▶ Play</button><button id="mNext" class="btn ghost small">⏭ Next track</button></div>
+  <div class="tracks" id="mTracks"></div>
+  <label class="sl">Music volume<input id="mVol" type="range" min="0" max="100"></label>
+  <label class="sl">Effects volume<input id="sVol" type="range" min="0" max="100"></label>
+  <canvas id="viz" width="240" height="44"></canvas>
+</div>
+
+<main id="app">
+  <!-- HOME -->
+  <section id="v-home" class="view">
+    <div class="hero">
+      <div class="heroText">
+        <span class="pill" id="greet">Welcome</span>
+        <h1>Train your <span class="grad">mental maths</span>.<br>Every day. Every level.</h1>
+        <p class="lead">14 research-based exercises that adapt to you — from 7×8 to 3-digit mastery. 10 minutes a day builds speed, working memory and number sense.</p>
+        <div class="cta">
+          <button class="btn big" id="startWk">⚡ Start today's workout</button>
+          <a class="btn ghost big" href="#explore">🧭 Explore</a>
+        </div>
+        <div class="chips" id="heroChips"></div>
+      </div>
+      <div class="heroDemo" aria-hidden="true">
+        <div class="demoCard"><small>live demo</small><div id="demoQ" class="demoQ">47 × 53</div><div id="demoA" class="demoA">= 2491</div><div id="demoT" class="demoT"><i></i></div></div>
+      </div>
+    </div>
+    <div id="wkCard" class="card wk"></div>
+    <div id="modeGrid"></div>
+  </section>
+
+  <!-- EXPLORE -->
+  <section id="v-explore" class="view" hidden>
+    <h2>Explore everything inside</h2>
+    <p class="muted">Every exercise, feature and surprise on this site. Tap a card to try it.</p>
+    <div class="exTools"><input id="exSearch" type="search" placeholder="Search…" aria-label="Search features"><div id="exFilters" class="chips"></div></div>
+    <div id="exGrid" class="exGrid"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="v-stats" class="view" hidden></section>
+
+  <!-- LEARN -->
+  <section id="v-learn" class="view" hidden></section>
+
+  <!-- SETTINGS -->
+  <section id="v-settings" class="view" hidden></section>
+
+  <!-- PLAY -->
+  <section id="v-play" class="view" hidden>
+    <div class="ptop">
+      <button id="quit" class="ibtn" aria-label="Quit session">✕</button>
+      <div class="pmeta"><b id="pTitle"></b><span id="pProg"></span></div>
+      <div class="pstat"><span id="pLives"></span><span id="pStreak" title="Streak"></span><b id="pScore">0</b></div>
+    </div>
+    <div class="tbar"><i id="tfill"></i></div>
+    <div id="pArea"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section id="v-result" class="view" hidden></section>
+</main>
+
+<div id="sheet" class="overlay" hidden><div class="sheet card" role="dialog" aria-modal="true" id="sheetBody"></div></div>
+<div id="toasts" aria-live="polite"></div>
+
+<script src="gen.js"></script>
+<script src="audio.js"></script>
+<script src="bg.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
