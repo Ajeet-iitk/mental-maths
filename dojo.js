@@ -187,6 +187,7 @@
       <tr><td><b>Make the Target</b></td><td>Tap tiles and operators, or type digits and + − × ÷ ( ) on a keyboard.</td></tr>
       <tr><td><b>Soroban</b></td><td>Tap a bead to move it toward the centre bar. Top bead = 5, bottom beads = 1 each.</td></tr>
       <tr><td><b>Karuta Match</b></td><td>Tap two cards to pair a sum with its answer.</td></tr>
+      <tr><td><b>Cherry blossoms</b></td><td>Sweep the cursor or a finger quickly through the swaying trees (or the blossom branch on your page) to rock them and shake petals loose. Click a tree for a bigger shake. On a phone, physically shake the device for a petal storm.</td></tr>
       <tr><td><b>Pencil</b></td><td>In any game, tap the pencil button (or press P) to do rough work on the paper with your finger, stylus or mouse. It clears with every new question. On a laptop you can also just drag the mouse on the blank paper, on any page.</td></tr></table></div></div>
 
     <div class="card sec"><h3>A weekly rhythm that works</h3><div class="week">${[['Mon', 'Kata + Multiply'], ['Tue', 'Kata + Digit Span'], ['Wed', 'Trick Trainer + Zen breathing'], ['Thu', 'Kata + Soroban'], ['Fri', 'Sprint round of your weakest exercise'], ['Sat', 'Make the Target + Number Patterns'], ['Sun', 'Rest, walk, review your Progress page']].map(d => `<div><b>${d[0]}</b><span>${d[1]}</span></div>`).join('')}</div><p class="muted sm" style="margin-bottom:0">Aim for 10-15 focused minutes a day and about 80-90% accuracy. Sleep and movement count as training too.</p></div>

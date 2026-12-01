@@ -3,12 +3,23 @@
   'use strict';
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const TRACKS = {
+    sakura: { name: 'Cherry Blossoms · Tomomi Kato', file: 'audio/cherry-blossoms.mp3' },
     calm:  { name: 'Shizuka · Calm Focus',  bpm: 60,  root: 57, wave: 'triangle', prog: [[0, 7, 12], [0, 7, 12], [-5, 2, 7], [-5, 2, 7]], scale: [0, 2, 3, 7, 8], drums: 0, density: .5, lp: 2600 },   /* hirajoshi */
     flow:  { name: 'Kissaten · Lo-fi Flow', bpm: 76,  root: 55, wave: 'triangle', prog: [[0, 7, 12], [5, 12, 17], [0, 7, 12], [-2, 5, 10]], scale: [0, 2, 5, 7, 9], drums: 1, density: .7, lp: 2000 },   /* yo */
     drive: { name: 'Hayate · Energy Drive', bpm: 108, root: 52, wave: 'square',   prog: [[0, 7, 12], [0, 7, 12], [1, 8, 13], [0, 7, 12]], scale: [0, 1, 5, 7, 8], drums: 2, density: .8, lp: 2800 }    /* in */
   };
   let ctx, master, music, sfx, delay, analyser, filt;
-  let playing = false, track = 'calm', step = 0, nextT = 0, timer = 0;
+  let fileEl = null, fileGain = null;
+  function startFile() {
+    if (!fileEl) { fileEl = new Audio(); fileEl.loop = true; fileEl.preload = 'none'; fileEl.crossOrigin = 'anonymous'; try { const src = ctx.createMediaElementSource(fileEl); fileGain = ctx.createGain(); src.connect(fileGain); fileGain.connect(master); } catch (e) { } }
+    const url = TRACKS[track].file; if (fileEl.getAttribute('data-src') !== url) { fileEl.src = url; fileEl.setAttribute('data-src', url); }
+    if (fileGain) fileGain.gain.value = vol.m; else fileEl.volume = vol.m;
+    const p = fileEl.play(); if (p && p.catch) p.catch(() => { });
+  }
+  function stopFile() { if (fileEl) fileEl.pause(); }
+  function startGen() { clearInterval(timer); nextT = ctx.currentTime + .1; step = 0; timer = setInterval(schedule, 80); }
+  function route() { if (TRACKS[track].file) { clearInterval(timer); startFile(); } else { stopFile(); startGen(); } }
+  let playing = false, track = 'sakura', step = 0, nextT = 0, timer = 0;
   let vol = { m: .5, s: .7 };
 
   function init() {
@@ -72,13 +83,13 @@
       nextT += sd; step++;
     }
   }
-  function apply() { if (!ctx) return; music.gain.value = vol.m * .5; sfx.gain.value = vol.s * .5; filt.frequency.value = TRACKS[track].lp; }
+  function apply() { if (!ctx) return; music.gain.value = vol.m * .5; sfx.gain.value = vol.s * .5; filt.frequency.value = TRACKS[track].lp || 2400; if (fileGain) fileGain.gain.value = vol.m; else if (fileEl) fileEl.volume = vol.m; }
   const A = {
     tracks: TRACKS, get playing() { return playing; }, get track() { return track; },
     setVol(m, s) { if (m != null) vol.m = m; if (s != null) vol.s = s; apply(); },
-    setTrack(k) { if (TRACKS[k]) { track = k; step = 0; apply(); } },
-    play() { if (!init()) return false; if (ctx.state === 'suspended') ctx.resume(); if (playing) return true; playing = true; nextT = ctx.currentTime + .1; step = 0; apply(); timer = setInterval(schedule, 80); return true; },
-    pause() { playing = false; clearInterval(timer); },
+    setTrack(k) { if (TRACKS[k]) { track = k; step = 0; apply(); if (playing && ctx) route(); } },
+    play() { if (!init()) return false; if (ctx.state === 'suspended') ctx.resume(); if (playing) return true; playing = true; apply(); route(); return true; },
+    pause() { playing = false; clearInterval(timer); stopFile(); },
     toggle() { A.playing ? A.pause() : A.play(); return playing; },
     next() { const k = Object.keys(TRACKS); A.setTrack(k[(k.indexOf(track) + 1) % k.length]); return track; },
     analyser() { return analyser; },

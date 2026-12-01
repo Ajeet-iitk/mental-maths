@@ -13,7 +13,7 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'calm' },
+    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
@@ -140,7 +140,7 @@
   function renderMusic() {
     $('#mPlay').textContent = Snd.playing ? 'Pause' : 'Play'; document.body.classList.toggle('music-on', Snd.playing);
     $('#mTracks').innerHTML = Object.entries(Snd.tracks).map(([k, t]) => `<button class="chip${Snd.track === k ? ' on' : ''}" data-t="${k}">${t.name}</button>`).join('');
-    $('#csLabel').textContent = Snd.tracks[Snd.track].name; $('#mVol').value = D.settings.music * 100; $('#sVol').value = D.settings.sfx * 100;
+    $('#csLabel').textContent = Snd.tracks[Snd.track].name; $('#csSub').textContent = Snd.tracks[Snd.track].file ? 'Side A · recorded' : 'Side A · generated live'; $('#mVol').value = D.settings.music * 100; $('#sVol').value = D.settings.sfx * 100;
   }
   $('#musicBtn').addEventListener('click', () => { mp.hidden = !mp.hidden; $('#musicBtn').setAttribute('aria-expanded', !mp.hidden); renderMusic(); });
   mp.addEventListener('click', e => {
@@ -278,7 +278,7 @@
     const wk = D.weak[S.mode] || []; let q;
     if (wk.length && S.i > 1 && Math.random() < .2) { const w = wk[Math.floor(Math.random() * wk.length)]; q = JSON.parse(JSON.stringify(w.q)); q.review = true; q._w = w; }
     else q = MM.gen(S.mode, S.level);
-    S.q = q; S.locked = false; S.inputting = false; S.buf = ''; S.tok = []; S.lastTick = 0; document.dispatchEvent(new Event('mm:q'));
+    S.q = q; S.qid = (S.qid || 0) + 1; S.locked = false; S.inputting = false; S.buf = ''; S.tok = []; S.lastTick = 0; document.dispatchEvent(new Event('mm:q'));
     if (q.kind === 'soroban') S.sor = Array.from({ length: q.rods }, () => ({ h: 0, e: 0 }));
     S.qLimit = S.fmt === 'survival' ? Math.max(5, Math.round(q.par * 2)) : S.perQ;
     hud(); setBar(1, false);
@@ -329,7 +329,7 @@
   }
   function press(k) {
     if (!S || S.over) return;
-    if (S.locked) { if (k === 'ok') cont(); return; }
+    if (S.locked) { if (k === 'ok' && performance.now() - (S.lockT || 0) > 450) cont(); return; }
     if (!S.inputting) return; const q = S.q;
     if (q.kind === 'soroban') { if (k === 'ok') return resolve(sorValue() === q.number, String(sorValue())); if (k === 'clr') { S.sor.forEach(r => { r.h = 0; r.e = 0; }); drawSor(); } return; }
     if (q.kind === 'expr') {
@@ -357,7 +357,7 @@
     return `<div class="nline"><i class="band" style="left:${p(ex - tol)}%;width:${(2 * tol / (hi - lo) * 100).toFixed(1)}%"></i><i class="mk ex" style="left:${p(ex)}%"><em>exact ${Math.round(ex)}</em></i>${Number.isFinite(g) ? `<i class="mk you" style="left:${p(g)}%"><em>you ${g}</em></i>` : ''}</div><div class="sub">Green band = accepted range</div>`;
   }
   function resolve(ok, you) {
-    if (!S || S.locked || S.over) return; S.locked = true; S.inputting = false;
+    if (!S || S.locked || S.over) return; S.locked = true; S.inputting = false; S.lockT = performance.now();
     const q = S.q, t = (performance.now() - S.qStart) / 1000; let pts = 0;
     if (ok) { S.streak++; S.best = Math.max(S.best, S.streak); const sp = t < q.par ? 1 + (1 - t / q.par) : 1; pts = Math.round((10 + 2 * S.level) * sp * (1 + Math.min(S.streak, 10) * .1)); S.score += pts; S.ok++; }
     else { S.streak = 0; if (S.fmt === 'survival') S.lives--; }
@@ -384,7 +384,7 @@
     else if (S.fmt === 'sprint') later(cont, 800);
     else $('#inp').innerHTML = `<button class="btn big nextb" data-k="ok">Next →</button>`;
   }
-  function cont() { if (!S || S.over || S.contFor === S.i) return; S.contFor = S.i; S.i++; if (S.fmt === 'survival' && S.lives <= 0) return end(); nextQ(); }
+  function cont() { if (!S || S.over || S.adv === S.qid) return; S.adv = S.qid; S.i++; if (S.fmt === 'survival' && S.lives <= 0) return end(); nextQ(); }
   function adapt() {
     const w = S.fmt === 'survival' ? 4 : 5; if (S.recent.length < w) return;
     const last = S.recent.slice(-w), c = last.filter(x => x.ok).length, par = last.reduce((a, x) => a + x.par, 0) / w, med = median(last.map(x => x.t));
@@ -628,6 +628,7 @@
       <div class="fld"><div><b>Answer input</b><small>Auto = on-screen keypad on phones, keyboard on laptops</small></div>${sel('input', [['auto', 'Auto'], ['keypad', 'On-screen keypad'], ['native', 'Device keyboard'], ['both', 'Both']])}</div>
       ${sw('adapt', 'Adaptive difficulty', 'Auto-raise / lower the level as you play')}
       ${sw('autoSubmit', 'Auto-submit answers', 'Submit as soon as you type enough digits (faster)')}
+      ${sw('autoMusic', 'Play background music', 'Starts the cassette (Cherry Blossoms) on your first tap')}
       ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
       ${sw('haptic', 'Vibration', 'Haptic feedback on phones')}
       <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}</div></div>
@@ -663,7 +664,7 @@
     ['5', 'Habit tanzaku', 'Dojo', 'Five daily habits (sleep, movement, water, breaks, learning) on paper strips.', () => go('dojo')],
     ['Gd', 'Guide', 'Dojo', 'What to use for which goal, how each format works, and a glossary.', () => go('guide')],
     ['Pn', 'Pencil rough work', 'Tools', 'Drag on the paper to write or draw. In games, tap the pencil (or press P) for scratch work that clears each question.', () => go('guide')],
-    ['Sk', 'Sakura scenery', 'Atmosphere', 'Blossom trees on the desk, a sun by day and a moon by night, with a sumi-e branch printed on your page.', () => toast('Look beside and behind the notebook')],
+    ['Sk', 'Sakura scenery', 'Atmosphere', 'Swaying blossom trees on the desk. Sweep the cursor or your finger through them, click them, or shake your phone to shed more petals.', () => { SakuraWind.storm(60); SakuraWind.gust(2); toast('Try sweeping the cursor through the trees, or shake your phone'); }],
     ['♪', 'Cassette player', 'Atmosphere', 'Three tracks in Japanese scales, generated live in your browser.', () => { mp.hidden = false; renderMusic(); }],
     ['D/N', 'Day / night mode', 'Atmosphere', 'A circular-reveal theme switch that follows your device by default.', () => $('#themeBtn').click()],
     ['✿', 'Sakura & fireflies', 'Atmosphere', 'Petals by day, fireflies by night. Tap anywhere for an ink splash.', () => toast('Tap anywhere on the page')],
@@ -687,12 +688,14 @@
 
   /* ================= boot ================= */
   addEventListener('keydown', e => { if (e.key === 'Escape') { $('#sheet').hidden = true; mp.hidden = true; } });
-  document.addEventListener('click', e => { if (!mp.hidden && !e.target.closest('#music,#musicBtn')) mp.hidden = true; });
+  document.addEventListener('click', e => { if (!mp.hidden && !e.composedPath().some(n => n === mp || (n.id === 'musicBtn'))) mp.hidden = true; });
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => { });
+  /* browsers only allow audio after a gesture: start the background music on the first tap */
+  document.addEventListener('pointerdown', function first() { document.removeEventListener('pointerdown', first); if (D.settings.autoMusic && !Snd.playing) { Snd.setTrack(D.settings.track); Snd.setVol(D.settings.music, D.settings.sfx); Snd.play(); renderMusic(); } }, { once: true });
   window.MMApp = {
     D: () => D, save, toast, sfx, go, openSheet, begin, startWorkout, BY, MODES, today, dkey, streak, weekStart, weekQuestions, checkBadges, checkGoal, lvl, stageOf, fmt, clamp, pickOne, belt, rankOf, SCI,
     registerView: (n, f) => { RENDER[n] = f; }, rerender: () => { if (RENDER[view]) RENDER[view](); }
   };
-  window.__mm = { D: () => D, begin };
+  window.__mm = { D: () => D, begin, S: () => S };
   route();
 })();

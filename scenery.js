@@ -68,10 +68,12 @@
   /* ---- sumi-e watermark branches printed on the notebook page ---- */
   const main = document.getElementById('app'), wm = document.createElement('div'); wm.id = 'wm'; wm.setAttribute('aria-hidden', 'true'); wm.innerHTML = '<canvas class="a"></canvas><canvas class="b"></canvas>'; main.insertBefore(wm, main.firstChild);
   const wA = wm.querySelector('.a'), wB = wm.querySelector('.b');
+  const wmPts = { a: [], b: [] };
   function drawWM() {
+    wmPts.a = []; wmPts.b = [];
     const pal = palette(); pal.trunk = night() ? '#8c7e72' : '#4a382e';
-    let c = fitCss(wA, 580, 430); branch({ b: c, f: c }, rng(31), 596, -14, Math.PI * .86, 150, 8, 8, pal, true);
-    c = fitCss(wB, 470, 350); branch({ b: c, f: c }, rng(43), -12, 362, -Math.PI * .16, 118, 7, 7, pal, true);
+    let c = fitCss(wA, 580, 430); branch({ b: c, f: c, pts: wmPts.a, off: [0, 0] }, rng(31), 596, -14, Math.PI * .86, 150, 8, 8, pal, true);
+    c = fitCss(wB, 470, 350); branch({ b: c, f: c, pts: wmPts.b, off: [0, 0] }, rng(43), -12, 362, -Math.PI * .16, 118, 7, 7, pal, true);
   }
   function fitCss(cv, w, h) { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); return c; }
 
@@ -80,21 +82,72 @@
   new MutationObserver(() => all()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-night', 'data-theme'] });
   all();
 
-  /* ---- wind: shared by trees, page branches and falling petals ---- */
-  let w = .12;
+  /* ---- wind + disturbance: trees are springs; fast cursor / finger sweeps, clicks and phone shakes set them swinging ---- */
+  let w = .12; const sp = { x: 0, v: 0 };
   const wind = t => Math.sin(t * .33) * .55 + Math.sin(t * .91 + 1.3) * .28 + Math.sin(t * .12) * .22 + .12;
+  const gust = s => { sp.v = Math.max(-40, Math.min(40, sp.v + s * 5)); };
+  const bgBurst = (x, y, n) => { if (window.BG && BG.burstAt) BG.burstAt(x, y, n); };
+  /* canopy spots that are actually visible (not hidden behind the notebook page) */
+  function visiblePoints() {
+    const out = [], mr = main.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    for (const p of canopy) { if (p[0] > mr.left && p[0] < mr.right && p[1] > mr.top && p[1] < mr.bottom) continue; if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue; out.push(p); }
+    [[wA, wmPts.a, 580, 430], [wB, wmPts.b, 470, 350]].forEach(([cv, pts, cw, ch]) => {
+      const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return;
+      pts.forEach(p => { const x = r.left + p[0] * r.width / cw, y = r.top + p[1] * r.height / ch; if (x > 0 && x < W && y > 0 && y < H) out.push([x, y]); });
+    });
+    return out;
+  }
+  function storm(n) {
+    const pts = visiblePoints();
+    for (let i = 0; i < n; i++) { if (pts.length && Math.random() < .85) { const p = pts[(Math.random() * pts.length) | 0]; bgBurst(p[0] + (Math.random() - .5) * 24, p[1] + (Math.random() - .5) * 24, 1); } else bgBurst(Math.random() * innerWidth, -10, 1); }
+  }
+  function shake(s) {
+    gust((Math.random() < .5 ? -1 : 1) * s * 1.5); storm(Math.round(28 + s * 24));
+    try { if (navigator.vibrate && (!window.MMApp || MMApp.D().settings.haptic)) navigator.vibrate([30, 40, 30]); } catch (e) { }
+  }
+  let lx = 0, ly = 0, lt = 0, lastBurst = 0;
+  addEventListener('pointermove', e => {
+    const dt = e.timeStamp - lt; if (dt < 12) return;
+    const dx = e.clientX - lx, dy = e.clientY - ly, spd = Math.hypot(dx, dy) / dt; lx = e.clientX; ly = e.clientY; lt = e.timeStamp;
+    if (spd < .8 || e.timeStamp - lastBurst < 45) return;
+    const near = visiblePoints().filter(p => Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < 85); if (!near.length) return;
+    lastBurst = e.timeStamp; gust(Math.sign(dx || 1) * Math.min(.9, spd * .25));
+    for (let i = 0; i < Math.min(3, near.length); i++) { const p = near[(Math.random() * near.length) | 0]; bgBurst(p[0], p[1], spd > 2 ? 2 : 1); }
+  }, { passive: true });
+  addEventListener('pointerdown', e => {
+    const near = visiblePoints().filter(p => Math.hypot(p[0] - e.clientX, p[1] - e.clientY) < 65); if (!near.length) return;
+    gust(Math.random() < .5 ? -2.4 : 2.4); for (let i = 0; i < 9; i++) { const p = near[(Math.random() * near.length) | 0]; bgBurst(p[0], p[1], 1); }
+  });
+  /* phone shake (accelerometer). iOS asks permission, which must come from a tap. */
+  let lastShake = 0, ax = 0, ay = 0, az = 0, have = false;
+  function onMotion(e) {
+    const a = e.accelerationIncludingGravity; if (!a || a.x == null) return;
+    if (have) { const d = Math.abs(a.x - ax) + Math.abs(a.y - ay) + Math.abs(a.z - az); if (d > 30 && performance.now() - lastShake > 1100) { lastShake = performance.now(); shake(Math.min(3, d / 25)); } }
+    ax = a.x; ay = a.y; az = a.z; have = true;
+  }
+  if (typeof DeviceMotionEvent !== 'undefined') {
+    addEventListener('devicemotion', onMotion);
+    if (typeof DeviceMotionEvent.requestPermission === 'function') document.addEventListener('pointerup', function ask() { document.removeEventListener('pointerup', ask); try { DeviceMotionEvent.requestPermission().then(r => { if (r === 'granted') addEventListener('devicemotion', onMotion); }).catch(() => { }); } catch (e) { } });
+  }
+  try { if (matchMedia('(pointer:coarse)').matches && !localStorage.getItem('mm_shake')) { localStorage.setItem('mm_shake', '1'); setTimeout(() => { if (window.MMApp) MMApp.toast('Tip: shake your phone to shake the cherry blossoms'); }, 5000); } } catch (e) { }
+
   window.SakuraWind = {
-    get: () => w,
-    emit: () => { if (!canopy.length) return null; const p = canopy[(Math.random() * canopy.length) | 0]; return { x: p[0] + (Math.random() - .5) * 14, y: p[1] + (Math.random() - .5) * 14 }; }
+    get: () => w + sp.x * .12,
+    energy: () => Math.min(3, Math.abs(sp.x) * .5 + Math.abs(sp.v) * .1),
+    emit: () => { if (!canopy.length) return null; const p = canopy[(Math.random() * canopy.length) | 0]; return { x: p[0] + (Math.random() - .5) * 14, y: p[1] + (Math.random() - .5) * 14 }; },
+    gust, shake, storm
   };
+  let last = 0;
   if (!reduce) (function loop(ts) {
-    requestAnimationFrame(loop); if (document.hidden) return;
-    const t = ts / 1000; w = wind(t); const a = w * .95;
-    rB.style.transform = `rotate(${a * .8}deg)`;
-    rF.style.transform = `translateX(${(w * 2.6 + Math.sin(t * 2.3) * 1.3).toFixed(2)}px) rotate(${(a * .8 + Math.sin(t * 1.9) * .35).toFixed(3)}deg)`;
-    lB.style.transform = `rotate(${(-a * .9).toFixed(3)}deg)`;
-    lF.style.transform = `translateX(${(w * 2 + Math.sin(t * 2.1 + 1) * 1.1).toFixed(2)}px) rotate(${(-a * .9 + Math.sin(t * 1.7 + 2) * .35).toFixed(3)}deg)`;
-    wA.style.transform = `rotate(${(w * .7 + Math.sin(t * 1.4) * .25).toFixed(3)}deg)`;
-    wB.style.transform = `rotate(${(-w * .7 + Math.sin(t * 1.2 + 1) * .25).toFixed(3)}deg)`;
+    requestAnimationFrame(loop); if (document.hidden) { last = ts; return; }
+    const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
+    sp.v += (-16 * sp.x - 2.2 * sp.v) * dt; sp.x += sp.v * dt;
+    const t = ts / 1000; w = wind(t); const a = w * .95 + sp.x, f = (n, d) => n.toFixed(d);
+    rB.style.transform = `rotate(${f(a * .8, 3)}deg)`;
+    rF.style.transform = `translateX(${f(w * 2.6 + Math.sin(t * 2.3) * 1.3 + sp.x * 2.4, 2)}px) rotate(${f(a * 1.05 + Math.sin(t * 1.9) * .35, 3)}deg)`;
+    lB.style.transform = `rotate(${f(-w * .95 * .9 + sp.x * .9, 3)}deg)`;
+    lF.style.transform = `translateX(${f(w * 2 + Math.sin(t * 2.1 + 1) * 1.1 + sp.x * 2, 2)}px) rotate(${f(-w * .95 * .9 + sp.x * 1.15 + Math.sin(t * 1.7 + 2) * .35, 3)}deg)`;
+    wA.style.transform = `rotate(${f(w * .7 + Math.sin(t * 1.4) * .25 + sp.x * 1.1, 3)}deg)`;
+    wB.style.transform = `rotate(${f(-w * .7 + Math.sin(t * 1.2 + 1) * .25 + sp.x * 1.1, 3)}deg)`;
   })(0);
 })();

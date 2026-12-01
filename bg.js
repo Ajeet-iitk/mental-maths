@@ -29,12 +29,14 @@
     wind = window.SakuraWind ? SakuraWind.get() : Math.sin(tw * .25) * .35 + .12;
     c.clearRect(0, 0, W, H);
     /* petals shed from the canopies; stronger wind shakes more loose */
-    if (!reduce && window.SakuraWind && petals.length < 72 && Math.random() < (night ? .028 : .07) * (1 + Math.abs(wind) * 2.6) * calm * dt / 16) {
+    const energy = window.SakuraWind && SakuraWind.energy ? SakuraWind.energy() : 0;
+    if (!reduce && window.SakuraWind && petals.length < 72 + Math.min(130, energy * 70) && Math.random() < (night ? .028 : .07) * (1 + Math.abs(wind) * 2.6 + energy * 3) * calm * dt / 16) {
       const e = SakuraWind.emit(); if (e) { const p = petal(false, e.x, e.y); p.e = 1; p.vy = rnd(.12, .38); petals.push(p); }
     }
     for (let i = 0; i < petals.length; i++) {
       const p = petals[i];
       if (!reduce) {
+        if (p.up) { p.y -= p.up * dt * .06; p.up *= .955; if (p.up < .02) p.up = 0; } if (p.vx) { p.x += p.vx * dt * .06; p.vx *= .965; }
         p.ph += dt * .0025 * p.sp; p.y += p.vy * dt * .06 * (calm > .5 ? 1 : .5); p.x += (Math.sin(p.ph * .8) * .5 + wind * 1.1) * dt * .05; p.r += p.vr * dt * .06;
         const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy; if (d2 < 15000) { const f = (1 - d2 / 15000) * 3; p.x += dx / Math.sqrt(d2 + 1) * f; p.y += dy / Math.sqrt(d2 + 1) * f; }
         if (p.y > H + 20 || p.x > W + 40 || p.x < -60) { if (p.e) { petals.splice(i, 1); i--; continue; } petals[i] = petal(false, p.x > W + 40 || p.x < -60 ? (wind >= 0 ? -20 : W + 20) : rnd(0, W)); continue; }
@@ -61,6 +63,8 @@
   window.BG = {
     setNight(n) { night = n; }, dim(v) { calm = v ? .35 : 1; },
     ink() { }, spark() { },
+    /* petals flicked loose from a branch at (x, y) */
+    burstAt(x, y, n = 1) { if (reduce) return; for (let i = 0; i < n && petals.length < 230; i++) { const p = petal(false, x + rnd(-8, 8), y + rnd(-8, 8)); p.e = 1; p.up = rnd(.3, 1.6); p.vx = rnd(-1.6, 1.6); p.vy = rnd(.12, .4); p.a = rnd(.7, .95); petals.push(p); } },
     confetti(n = 70) {
       if (reduce) return;
       for (let i = 0; i < n; i++) {

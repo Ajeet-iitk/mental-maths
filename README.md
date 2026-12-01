@@ -53,6 +53,7 @@ A built-in **Guide** page explains where everything is, which exercise to use fo
 - **Sakura scenery**: blossom trees beside the notebook, a vermilion sun by day and a moon with fireflies at night, plus a sumi-e blossom branch printed on the page. Petals drift across the screen by day.
 - **Hanko seals** stamp every answer; the timer is a **senko incense stick** that burns down; the keypad is made of **soroban-style wooden tiles**
 - **Cassette player** for the music: three generated tracks in Japanese scales (Hirajoshi, Yo, In)
+- **Touchable blossoms**: sweep the cursor or a finger through the trees to rock them, click for a bigger shake, or shake your phone for a petal storm
 - Pencil and stamp cursors, an *ensō* circle that draws itself, a haiku after each round
 - All text is in English; Japanese terms (dojo, kata, kaizen…) are explained in the Guide
 - Day / night themes with a circular-reveal transition (follows your device by default)
@@ -90,6 +91,10 @@ python -m http.server 8000     # then open http://localhost:8000
 
 ## Privacy
 All progress is stored in your browser's `localStorage` only. Export/import a JSON backup from **Settings**.
+
+## Credits
+- Background music: *Cherry Blossoms* by Tomomi Kato (track 301650). Check the licence of the source you downloaded it from before redistributing; swap `audio/cherry-blossoms.mp3` for your own track if needed.
+- Ideas from open-source mental-maths and soroban trainers; no code copied.
 
 ## License
 MIT: free to use, modify and share.
