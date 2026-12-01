@@ -1,7 +1,7 @@
 /* Mental Maths — small interaction touches: ink splash on click, papers dropping onto the desk, maths-fact ticker */
 (function () {
   'use strict';
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const reduce = window.MMMotion ? MMMotion() : false;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
   /* header gets a solid desk background only once you scroll (so the scenery shows at the top) */

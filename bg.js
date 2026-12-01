@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const cv = document.getElementById('bg'), c = cv.getContext('2d');
-  window.MMMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+  window.MMMotion = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m === 'device' && matchMedia('(prefers-reduced-motion:reduce)').matches); };
   let reduce = MMMotion(); document.addEventListener('mm:prefs', () => { reduce = MMMotion(); });
   const rnd = (a, b) => a + Math.random() * (b - a);
   let W, H, dpr, petals = [], flies = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;

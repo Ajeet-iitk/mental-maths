@@ -262,7 +262,7 @@ input.disp{width:100%;outline:none;text-align:center}input.disp:focus{border-col
 .rv.in{opacity:1;translate:0 0}
 
 @media (max-height:700px){.keys button{min-height:46px;font-size:1.3rem}.qcard{min-height:130px;padding:18px}.disp{min-height:50px;margin:8px auto}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.rv{opacity:1;translate:none}.enso path{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){:root[data-motion=device] *,:root[data-motion=device] *::before,:root[data-motion=device] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}:root[data-motion=device] .rv{opacity:1;translate:none}:root[data-motion=device] .enso path{stroke-dashoffset:0}}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 ::view-transition-new(root){animation:reveal .9s ease-in-out both}
 @keyframes reveal{from{clip-path:circle(0 at var(--tx0,90%) var(--ty0,5%))}to{clip-path:circle(150% at var(--tx0,90%) var(--ty0,5%))}}

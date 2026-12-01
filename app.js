@@ -13,13 +13,15 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { v: 2, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', reduce: false, contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
+    settings: { v: 3, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', motion: 'full', contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
   try { const r = JSON.parse(localStorage.getItem('mm_v1')); const d = DEF(); D = Object.assign(d, r || {}); D.settings = Object.assign(d.settings, (r && r.settings) || {}); } catch (e) { D = DEF(); }
   /* settings v2: the per-question incense timer is on by default (one-time migration for existing users) */
   if ((D.settings.v || 0) < 2) { if (!D.settings.perQ) D.settings.perQ = 30; D.settings.v = 2; }
+  /* settings v3: full animation by default (even if the device asks for reduced motion) and the scenery / helpful options switched on once */
+  if ((D.settings.v || 0) < 3) { const s = D.settings; s.motion = s.reduce ? 'reduced' : 'full'; delete s.reduce; ['petals', 'trees', 'pops', 'dots', 'tips', 'tickSnd', 'haptic', 'sound', 'autoMusic', 'autoSubmit', 'adapt', 'countIn'].forEach(k => { s[k] = true; }); s.v = 3; }
   let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('mm_v1', JSON.stringify(D)); } catch (e) { } }, 150); };
   addEventListener('pagehide', () => { try { localStorage.setItem('mm_v1', JSON.stringify(D)); } catch (e) { } });
   const lvl = m => D.levels[m] || 1;
@@ -108,7 +110,7 @@
   const mq = matchMedia('(prefers-color-scheme:dark)');
   function isNight() { const t = D.settings.theme; return t === 'dark' || (t === 'auto' && mq.matches); }
   function applyTheme() {
-    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.reduce ? 'reduce' : 'off'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
+    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.motion === 'reduced' ? 'reduce' : st.motion === 'device' ? 'device' : 'full'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
     if (n) h.setAttribute('data-night', ''); else h.removeAttribute('data-night');
     BG.setNight(n); $('meta[name=theme-color]').content = n ? '#0e1523' : '#1c273f';
   }
@@ -746,7 +748,7 @@
     ['spine', 'Notebook cover', 'cprev', 'c', [['indigo', 'Indigo'], ['matcha', 'Matcha'], ['vermilion', 'Vermilion'], ['charcoal', 'Charcoal']]]
   ];
   const texPicker = () => TEX.map(g => `<div class="tgroup"><b>${g[1]}</b><div class="swgrid">${g[4].map(o => `<button class="swt${D.settings[g[0]] === o[0] ? ' on' : ''}" data-tex="${g[0]}" data-v="${o[0]}" aria-pressed="${D.settings[g[0]] === o[0]}"><i class="${g[2]}" data-${g[3]}="${o[0]}"></i>${o[1]}</button>`).join('')}</div></div>`).join('') + `<div class="tgroup"><b>Paper grain</b><div class="swgrid">${[['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['rich', 'Rich']].map(o => `<button class="swt${D.settings.grain === o[0] ? ' on' : ''}" data-tex="grain" data-v="${o[0]}"><i style="background:var(--t-grain),var(--paper);opacity:${{ off: .25, light: .55, normal: .8, rich: 1 }[o[0]]}"></i>${o[1]}</button>`).join('')}</div></div>`;
-  const DISPLAY = ['size', 'reduce', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'pops', 'dots'];
+  const DISPLAY = ['size', 'motion', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'pops', 'dots'];
   function renderSettings() {
     const s = D.settings;
     const sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
@@ -775,7 +777,7 @@
       ${dd('theme', 'Theme', 'Day / night, with a smooth transition', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}
       ${dd('size', 'Text size', 'Makes everything larger or smaller', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
       ${dd('keys', 'Keypad key size', 'Bigger keys are easier on small screens', [['s', 'Compact'], ['n', 'Normal'], ['l', 'Large']])}
-      ${sw('reduce', 'Reduce motion', 'Calms animations, swaying trees and falling petals')}
+      ${dd('motion', 'Animations', 'Full keeps the swaying cherry blossoms and petals moving', [['full', 'Full (default)'], ['device', 'Follow my device setting'], ['reduced', 'Reduced']])}
       ${sw('contrast', 'High contrast', 'Stronger text and borders, no paper grain')}
       ${sw('cb', 'Colour-blind friendly feedback', 'Blue and orange instead of green and red')}
       ${sw('plain', 'Plain, readable font', 'Uses your system font instead of the calligraphy fonts')}
