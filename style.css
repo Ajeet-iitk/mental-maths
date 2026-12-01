@@ -28,7 +28,7 @@
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth;cursor:var(--pencil)}
-body{margin:0;min-height:100dvh;color:var(--ink);font:400 16px/1.6 var(--ui);background-color:var(--desk);background-image:var(--desk-img);background-size:var(--desk-size);background-position:var(--desk-pos);background-attachment:fixed;touch-action:manipulation;overflow-x:hidden;transition:background-color .7s,color .7s}
+body{margin:0;min-height:100dvh;color:var(--ink);font:400 1rem/1.6 var(--ui);background-color:var(--desk);background-image:var(--desk-img);background-size:var(--desk-size);background-position:var(--desk-pos);background-attachment:fixed;touch-action:manipulation;overflow-x:hidden;transition:background-color .7s,color .7s}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--t-grain);opacity:var(--grain-op,.5);mix-blend-mode:overlay}
 body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgba(0,0,0,.45))}
 #bg{position:fixed;inset:0;width:100%;height:100%;z-index:45;pointer-events:none}
@@ -588,3 +588,28 @@ body.tool-e,body.tool-e *{cursor:crosshair!important}
 :root[data-night] .lprev[data-l=ruled]{--lines:repeating-linear-gradient(to bottom,transparent 0 8px,rgba(236,227,207,.4) 8px 9px)}
 :root[data-night] .lprev[data-l=grid]{--lines:repeating-linear-gradient(to bottom,transparent 0 8px,rgba(236,227,207,.35) 8px 9px),repeating-linear-gradient(to right,transparent 0 8px,rgba(236,227,207,.35) 8px 9px)}
 .lprev{background-size:auto,auto}
+
+/* ================= extra settings ================= */
+html{font-size:16px}
+:root[data-size=s]{font-size:14px}:root[data-size=l]{font-size:18.5px}:root[data-size=xl]{font-size:21px}
+:root[data-keys=s] .keys button,:root[data-keys=s] .opb button{min-height:44px;font-size:1.2rem}
+:root[data-keys=l] .keys button,:root[data-keys=l] .opb button{min-height:70px;font-size:1.8rem}
+:root[data-petals=off] #bg{display:none}
+:root[data-trees=off] #scenery,:root[data-trees=off] #wm{display:none}
+:root[data-dots=off] #pDots{display:none}
+:root[data-motion=reduce] *,:root[data-motion=reduce] *::before,:root[data-motion=reduce] *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+:root[data-motion=reduce] .rv{opacity:1;translate:none}
+:root[data-motion=reduce] .enso path{stroke-dashoffset:0}
+:root[data-contrast=on][data-theme]{--ink:#000;--ink2:#141414;--mut:#2a2a2a;--rule:rgba(0,0,0,.3)}
+:root[data-contrast=on][data-night][data-theme]{--ink:#fff;--ink2:#f4f4f4;--mut:#e2e2e2;--rule:rgba(255,255,255,.3)}
+:root[data-contrast=on] body::before{opacity:0}
+:root[data-contrast=on] #wm canvas{opacity:.18}
+:root[data-contrast=on] .card,:root[data-contrast=on] .btn.ghost::before{border-color:var(--ink)}
+:root[data-cb=on][data-theme]{--ok:#1f6fd1;--bad:#d97100}
+:root[data-cb=on][data-night][data-theme]{--ok:#6fb0ff;--bad:#ffa940}
+:root[data-plain=on]{--disp:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--hand:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.rng{width:min(220px,100%);accent-color:var(--shu)}
+.countin{position:fixed;inset:0;z-index:88;display:grid;place-items:center;background:rgba(10,15,30,.55);pointer-events:none}
+.countin b{font:800 8rem var(--disp);color:var(--cream);text-shadow:0 6px 30px rgba(0,0,0,.6);animation:cnt .7s ease-out both}
+@keyframes cnt{from{scale:2.2;opacity:0}35%{scale:1;opacity:1}to{scale:.85;opacity:.25}}
+.form>h3{margin:0 0 4px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);font-size:1rem;letter-spacing:.04em}

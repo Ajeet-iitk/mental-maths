@@ -13,14 +13,18 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true },
+    settings: { v: 2, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', reduce: false, contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
   try { const r = JSON.parse(localStorage.getItem('mm_v1')); const d = DEF(); D = Object.assign(d, r || {}); D.settings = Object.assign(d.settings, (r && r.settings) || {}); } catch (e) { D = DEF(); }
+  /* settings v2: the per-question incense timer is on by default (one-time migration for existing users) */
+  if ((D.settings.v || 0) < 2) { if (!D.settings.perQ) D.settings.perQ = 30; D.settings.v = 2; }
   let saveT; const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem('mm_v1', JSON.stringify(D)); } catch (e) { } }, 150); };
   addEventListener('pagehide', () => { try { localStorage.setItem('mm_v1', JSON.stringify(D)); } catch (e) { } });
   const lvl = m => D.levels[m] || 1;
+  const maxLv = () => Math.min(10, D.settings.maxLevel || 10);
+  const advMs = (q, est) => { const b = { fast: 200, normal: 380, relaxed: 900 }[D.settings.pause] || 380; return est ? Math.max(b, 1100) : q.kind === 'choice' ? b + 70 : b; };
   const stageOf = L => (L <= 3 ? 'Shu' : L <= 7 ? 'Ha' : 'Ri');
 
   /* ================= content ================= */
@@ -100,7 +104,7 @@
   const mq = matchMedia('(prefers-color-scheme:dark)');
   function isNight() { const t = D.settings.theme; return t === 'dark' || (t === 'auto' && mq.matches); }
   function applyTheme() {
-    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain'].forEach(k => { h.dataset[k] = st[k]; }); const n = isNight();
+    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.reduce ? 'reduce' : 'off'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
     if (n) h.setAttribute('data-night', ''); else h.removeAttribute('data-night');
     BG.setNight(n); $('meta[name=theme-color]').content = n ? '#0e1523' : '#1c273f';
   }
@@ -109,7 +113,7 @@
     const r = e.currentTarget.getBoundingClientRect(), s = document.documentElement.style;
     s.setProperty('--tx0', (r.left + r.width / 2) + 'px'); s.setProperty('--ty0', (r.top + r.height / 2) + 'px');
     const flip = () => { D.settings.theme = isNight() ? 'light' : 'dark'; applyTheme(); save(); if (view === 'settings') renderSettings(); };
-    sfx('click'); document.startViewTransition ? document.startViewTransition(flip) : flip();
+    sfx('click'); document.startViewTransition && !window.MMMotion() ? document.startViewTransition(flip) : flip();
   });
   applyTheme();
 
@@ -236,10 +240,15 @@
   let S = null, W = null;
   const later = (fn, ms) => { const t = setTimeout(fn, ms); S.tms.push(t); return t; };
   function startWorkout() { W = { segs: wkSegs(), idx: 0, res: [], t0: Date.now() }; sfx('click'); begin({ mode: W.segs[0], fmt: 'workout', level: lvl(W.segs[0]), wk: true }); }
+  function countIn(done) {
+    const el = document.createElement('div'); el.className = 'countin'; document.body.appendChild(el); let n = 3;
+    (function step() { if (n === 0) { el.remove(); return done(); } el.innerHTML = '<b>' + n + '</b>'; sfx('tick'); n--; setTimeout(step, 700); })();
+  }
   function begin(o) {
+    if (D.settings.countIn && !o._go && !o.wk) return countIn(() => begin(Object.assign({}, o, { _go: true })));
     if (S) { clearInterval(S.iv); S.tms.forEach(clearTimeout); }
     const st = D.settings, f = o.fmt;
-    S = { mode: o.mode, fmt: f, wk: !!o.wk, level: o.level, startLevel: o.level, i: 0, ok: 0, score: 0, streak: 0, best: 0, lives: f === 'survival' ? 3 : 0, log: [], recent: [], tms: [], t0: performance.now(), over: false, pd: [],
+    S = { mode: o.mode, fmt: f, wk: !!o.wk, level: o.level, startLevel: o.level, i: 0, ok: 0, score: 0, streak: 0, best: 0, lives: f === 'survival' ? (D.settings.lives || 3) : 0, log: [], recent: [], tms: [], t0: performance.now(), over: false, pd: [],
       total: f === 'sprint' ? st.sprint : 0, count: f === 'sprint' || f === 'survival' ? Infinity : f === 'workout' ? 5 : (st.count || Infinity),
       perQ: f === 'classic' || f === 'workout' ? st.perQ : 0, ups: 0, cfg: o };
     show('play'); history.replaceState(null, '', location.pathname + location.search);
@@ -261,14 +270,14 @@
     if (!S.total) $('#pProg').textContent = (S.i + 1) + (S.count !== Infinity ? ' of ' + S.count : '') + ' · Lv ' + S.level + ' ' + stageOf(S.level);
     renderDots();
   }
-  function popScore(txt) { const r = $('#pScore').getBoundingClientRect(), e = document.createElement('div'); e.className = 'pop'; e.textContent = txt; e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.bottom + 4) + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 950); }
+  function popScore(txt) { if (D.settings.pops === false) return; const r = $('#pScore').getBoundingClientRect(), e = document.createElement('div'); e.className = 'pop'; e.textContent = txt; e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.bottom + 4) + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 950); }
   function tick() {
     if (!S || S.over || view !== 'play') return;
     const now = performance.now();
     if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `${Math.max(0, Math.ceil(rem))}s left · Lv ${S.level} ${stageOf(S.level)}`; if (rem <= 0) return end(); }
     else if (S.inputting && !S.locked && S.qLimit) {
       const rem = S.qLimit - (now - S.qStart) / 1000; setBar(rem / S.qLimit, rem < S.qLimit * .3);
-      if (rem < 3 && Math.ceil(rem) !== S.lastTick) { S.lastTick = Math.ceil(rem); sfx('tick'); }
+      if (rem < 3 && Math.ceil(rem) !== S.lastTick) { S.lastTick = Math.ceil(rem); if (D.settings.tickSnd !== false) sfx('tick'); }
       if (rem <= 0) resolve(false, 'time up');
     } else if (!S.qLimit && !CUSTOM.has(S.mode) && S.count !== Infinity) setBar(1 - S.i / S.count, false);
   }
@@ -276,13 +285,13 @@
     if (S.over) return;
     if (S.count !== Infinity && S.i >= S.count) return end();
     const wk = D.weak[S.mode] || []; let q;
-    if (wk.length && S.i > 1 && Math.random() < .2) { const w = wk[Math.floor(Math.random() * wk.length)]; q = JSON.parse(JSON.stringify(w.q)); q.review = true; q._w = w; }
+    if (wk.length && S.i > 1 && Math.random() < ({ off: 0, rare: .1, normal: .2, often: .4 }[D.settings.review] ?? .2)) { const w = wk[Math.floor(Math.random() * wk.length)]; q = JSON.parse(JSON.stringify(w.q)); q.review = true; q._w = w; }
     else q = MM.gen(S.mode, S.level);
     S.q = q; S.qid = (S.qid || 0) + 1; S.locked = false; S.inputting = false; S.buf = ''; S.tok = []; S.lastTick = 0; document.dispatchEvent(new Event('mm:q'));
     if (q.kind === 'soroban') S.sor = Array.from({ length: q.rods }, () => ({ h: 0, e: 0 }));
     S.qLimit = S.fmt === 'survival' ? Math.max(5, Math.round(q.par * 2)) : S.perQ;
     hud(); setBar(1, false);
-    const tipOn = q.tip && S.mode === 'trick';
+    const tipOn = q.tip && S.mode === 'trick' && D.settings.tips !== false;
     $('#pArea').innerHTML = `<div class="card qcard" id="qc">${q.review ? '<span class="tag">review of a past mistake</span>' : ''}${tipOn ? `<div class="tip">${q.tip}</div>` : ''}<div class="prompt${q.long ? ' long' : ''}${q.tiles ? ' tiles' : ''}" id="qp">${q.prompt}</div>${q.sub ? `<div class="sub">${q.sub}</div>` : ''}${q.soroban ? sorHTML(sorDigits(q.soroban, q.rods), false) : ''}<div id="qx"></div></div><div id="inp"></div>`;
     if (q.flash) runFlash(); else showInput();
   }
@@ -380,7 +389,7 @@
       $('#qx').innerHTML = `<div class="reveal">${you === 'time up' ? 'Time up · ' : ''}Answer: ${ansText(q)}${q.explain ? `<small>${q.explain}</small>` : ''}</div>${est}`;
     }
     hud();
-    if (ok) later(cont, q.kind === 'choice' ? 450 : est ? 1100 : 380);
+    if (ok) later(cont, advMs(q, !!est));
     else if (S.fmt === 'sprint') later(cont, 800);
     else $('#inp').innerHTML = `<button class="btn big nextb" data-k="ok">Next →</button>`;
   }
@@ -389,7 +398,7 @@
     const w = S.fmt === 'survival' ? 4 : 5; if (S.recent.length < w) return;
     const last = S.recent.slice(-w), c = last.filter(x => x.ok).length, par = last.reduce((a, x) => a + x.par, 0) / w, med = median(last.map(x => x.t));
     const up = S.fmt === 'survival' ? c === w : (c >= w - 1 && med <= par * 1.1) || (c === w && med <= par * 1.7);
-    if (up && S.level < 10) { S.level++; S.ups++; S.recent = []; sfx('up'); toast(`▲ Level up! Now level ${S.level} (${stageOf(S.level)})`); }
+    if (up && S.level < maxLv()) { S.level++; S.ups++; S.recent = []; sfx('up'); toast(`▲ Level up! Now level ${S.level} (${stageOf(S.level)})`); }
     else if (!up && c <= Math.floor(w * .4) && S.level > 1 && S.fmt !== 'survival') { S.level--; S.recent = []; sfx('down'); toast(`▽ Easing to level ${S.level}`); }
   }
 
@@ -516,7 +525,7 @@
     const n = S.log.length; if (!n) { W = null; return go('home'); }
     const c = S.log.filter(x => x.ok).length, avg = S.log.reduce((a, x) => a + x.t, 0) / n, acc = c / n;
     let newLevel = S.level;
-    if (CUSTOM.has(S.mode) && D.settings.adapt) { const [up, dn] = THRESH[S.mode]; newLevel = acc >= up ? Math.min(10, S.startLevel + 1) : acc <= dn ? Math.max(1, S.startLevel - 1) : S.startLevel; }
+    if (CUSTOM.has(S.mode) && D.settings.adapt) { const [up, dn] = THRESH[S.mode]; newLevel = acc >= up ? Math.min(maxLv(), S.startLevel + 1) : acc <= dn ? Math.max(1, S.startLevel - 1) : S.startLevel; }
     if (D.settings.adapt) D.levels[S.mode] = newLevel; else D.levels[S.mode] = S.startLevel;
     const st = D.stats[S.mode] = D.stats[S.mode] || { n: 0, c: 0, t: 0, best: 0, s: 0 };
     st.n += n; st.c += c; st.t += S.log.reduce((a, x) => a + x.t, 0); st.best = Math.max(st.best, S.score); st.s++;
@@ -534,7 +543,7 @@
   function weekQuestions() { const ws = weekStart(); let n = 0; for (let i = 0; i < 7; i++) { const d = new Date(ws + 'T00:00:00'); d.setDate(d.getDate() + i); n += (D.days[dkey(d)] || {}).n || 0; } return n; }
   function checkGoal() {
     const g = D.goal; if (!g || g.done || g.week !== weekStart()) return false;
-    if (weekQuestions() >= g.target) { g.done = true; D.goalDone = (D.goalDone || 0) + 1; return true; } return false;
+    if (weekQuestions() - (g.base || 0) >= g.target) { g.done = true; D.goalDone = (D.goalDone || 0) + 1; return true; } return false;
   }
   function renderResult(r) {
     const m = BY[r.mode], pct = Math.round(r.acc * 100), wkMode = !!W;
@@ -617,32 +626,74 @@
     ['spine', 'Notebook cover', 'cprev', 'c', [['indigo', 'Indigo'], ['matcha', 'Matcha'], ['vermilion', 'Vermilion'], ['charcoal', 'Charcoal']]]
   ];
   const texPicker = () => TEX.map(g => `<div class="tgroup"><b>${g[1]}</b><div class="swgrid">${g[4].map(o => `<button class="swt${D.settings[g[0]] === o[0] ? ' on' : ''}" data-tex="${g[0]}" data-v="${o[0]}" aria-pressed="${D.settings[g[0]] === o[0]}"><i class="${g[2]}" data-${g[3]}="${o[0]}"></i>${o[1]}</button>`).join('')}</div></div>`).join('') + `<div class="tgroup"><b>Paper grain</b><div class="swgrid">${[['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['rich', 'Rich']].map(o => `<button class="swt${D.settings.grain === o[0] ? ' on' : ''}" data-tex="grain" data-v="${o[0]}"><i style="background:var(--t-grain),var(--paper);opacity:${{ off: .25, light: .55, normal: .8, rich: 1 }[o[0]]}"></i>${o[1]}</button>`).join('')}</div></div>`;
+  const DISPLAY = ['size', 'reduce', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'pops', 'dots'];
   function renderSettings() {
-    const s = D.settings, sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
-    const sw = (k, label, d) => `<div class="fld"><div><b>${label}</b><small>${d}</small></div><label class="sw"><input type="checkbox" data-s="${k}" ${s[k] ? 'checked' : ''}><i></i></label></div>`;
-    $('#v-settings').innerHTML = `<h2>Settings</h2><div class="card form">
-      <div class="fld"><div><b>Questions per round</b><small>Classic format</small></div>${sel('count', [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [30, '30'], [50, '50'], [0, 'Endless']])}</div>
-      <div class="fld"><div><b>Timer per question</b><small>Classic format · burning-incense bar &amp; ticking</small></div>${sel('perQ', [[0, 'Off'], [5, '5 s'], [8, '8 s'], [10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '60 s']])}</div>
-      <div class="fld"><div><b>Sprint length</b><small>Total countdown</small></div>${sel('sprint', [[30, '30 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min'], [300, '5 min']])}</div>
-      <div class="fld"><div><b>Flash speed</b><small>Flash Total and Digit Span</small></div>${sel('flash', [[1.5, 'Slower'], [1, 'Normal'], [.75, 'Faster'], [.5, 'Insane']])}</div>
-      <div class="fld"><div><b>Answer input</b><small>Auto = on-screen keypad on phones, keyboard on laptops</small></div>${sel('input', [['auto', 'Auto'], ['keypad', 'On-screen keypad'], ['native', 'Device keyboard'], ['both', 'Both']])}</div>
+    const s = D.settings;
+    const sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
+    const fld = (label, d, ctl) => `<div class="fld"><div><b>${label}</b><small>${d}</small></div>${ctl}</div>`;
+    const dd = (k, label, d, opts) => fld(label, d, sel(k, opts));
+    const sw = (k, label, d) => fld(label, d, `<label class="sw"><input type="checkbox" data-s="${k}" ${s[k] ? 'checked' : ''}><i></i></label>`);
+    const rg = (k, label, d) => fld(label, d, `<input class="rng" type="range" min="0" max="100" data-vol="${k}" value="${Math.round((s[k] || 0) * 100)}" aria-label="${label}">`);
+    $('#v-settings').innerHTML = `<h2>Settings</h2>
+    <div class="card form"><h3>Gameplay</h3>
+      ${dd('count', 'Questions per round', 'Classic format', [[5, '5'], [10, '10'], [15, '15'], [20, '20'], [30, '30'], [50, '50'], [0, 'Endless']])}
+      ${dd('perQ', 'Timer per question', 'Classic format · burning-incense bar &amp; ticking', [[0, 'Off'], [5, '5 s'], [8, '8 s'], [10, '10 s'], [15, '15 s'], [20, '20 s'], [30, '30 s'], [45, '45 s'], [60, '60 s']])}
+      ${dd('sprint', 'Sprint length', 'Total countdown', [[30, '30 s'], [60, '60 s'], [90, '90 s'], [120, '2 min'], [180, '3 min'], [300, '5 min']])}
+      ${dd('lives', 'Survival lives', 'How many misses end a Survival round', [[1, '1'], [2, '2'], [3, '3'], [4, '4'], [5, '5']])}
+      ${dd('flash', 'Flash speed', 'Flash Total and Digit Span', [[1.5, 'Slower'], [1, 'Normal'], [.75, 'Faster'], [.5, 'Insane']])}
       ${sw('adapt', 'Adaptive difficulty', 'Auto-raise / lower the level as you play')}
+      ${dd('maxLevel', 'Highest level it may reach', 'Caps auto-promotion, handy for school-level practice', [[3, 'Level 3 (primary)'], [4, 'Level 4'], [5, 'Level 5'], [6, 'Level 6 (secondary)'], [7, 'Level 7'], [8, 'Level 8 (exam)'], [10, 'Level 10 (no cap)']])}
+      ${dd('review', 'Review of past mistakes', 'How often old mistakes come back as review questions', [['off', 'Never'], ['rare', 'Rarely'], ['normal', 'Normal'], ['often', 'Often']])}
+      ${dd('pause', 'Pause after a correct answer', 'How long the tick stays before the next question', [['fast', 'Quick'], ['normal', 'Normal'], ['relaxed', 'Relaxed']])}
       ${sw('autoSubmit', 'Auto-submit answers', 'Submit as soon as you type enough digits (faster)')}
-      ${sw('autoMusic', 'Play background music', 'Starts the cassette (Cherry Blossoms) on your first tap')}
-      ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
+      ${sw('tips', 'Show trick tips', 'The shortcut card in the Trick Trainer')}
+      ${sw('countIn', '3-2-1 count-in', 'A short countdown before each round starts')}
+      ${sw('tickSnd', 'Low-time ticking', 'Tick sound in the last 3 seconds of a timed question')}
+      ${dd('input', 'Answer input', 'Auto = on-screen keypad on phones, keyboard on laptops', [['auto', 'Auto'], ['keypad', 'On-screen keypad'], ['native', 'Device keyboard'], ['both', 'Both']])}
+    </div>
+    <div class="card sec form"><h3>Display &amp; accessibility</h3>
+      ${dd('theme', 'Theme', 'Day / night, with a smooth transition', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}
+      ${dd('size', 'Text size', 'Makes everything larger or smaller', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
+      ${dd('keys', 'Keypad key size', 'Bigger keys are easier on small screens', [['s', 'Compact'], ['n', 'Normal'], ['l', 'Large']])}
+      ${sw('reduce', 'Reduce motion', 'Calms animations, swaying trees and falling petals')}
+      ${sw('contrast', 'High contrast', 'Stronger text and borders, no paper grain')}
+      ${sw('cb', 'Colour-blind friendly feedback', 'Blue and orange instead of green and red')}
+      ${sw('plain', 'Plain, readable font', 'Uses your system font instead of the calligraphy fonts')}
+    </div>
+    <div class="card sec form"><h3>Atmosphere</h3>
+      ${sw('petals', 'Falling petals &amp; fireflies', 'Turn off on slower devices to save battery')}
+      ${sw('trees', 'Sakura trees &amp; page branch', 'The scenery beside and behind the notebook')}
+      ${sw('pops', 'Score pop-ups', 'The floating +points after a correct answer')}
+      ${sw('dots', 'Progress dots', 'The row of dots showing your place in a round')}
       ${sw('haptic', 'Vibration', 'Haptic feedback on phones')}
-      <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}</div></div>
+    </div>
+    <div class="card sec form"><h3>Sound</h3>
+      ${sw('autoMusic', 'Play background music', 'Starts the cassette (Cherry Blossoms) on your first tap')}
+      ${rg('music', 'Music volume', 'Cassette player')}
+      ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
+      ${rg('sfx', 'Effects volume', 'Clicks, chimes and stamps')}
+    </div>
     <div class="card sec"><h3>Notebook &amp; desk textures</h3><p class="muted sm" style="margin-top:0">Make the notebook yours. Changes apply instantly and are remembered.</p>${texPicker()}</div>
-    <div class="card sec"><h3>Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign and decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Space</b> = Tap (Focus Dojo) · <b>Enter</b> to continue after a mistake</p></div>
-    <div class="card sec"><h3>Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">Export</button><button class="btn ghost small" id="imp">Import</button><button class="btn ghost small" id="rst" style="color:var(--bad)">Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
-    $('#v-settings').onclick = e => { const b = e.target.closest('[data-tex]'); if (!b) return; D.settings[b.dataset.tex] = b.dataset.v; applyTheme(); save(); sfx('click'); $$('[data-tex="' + b.dataset.tex + '"]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); };
+    <div class="card sec"><h3>Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign and decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Space</b> = Tap (Focus Dojo) · <b>P</b> = pencil for rough work · <b>Enter</b> to continue after a mistake</p></div>
+    <div class="card sec"><h3>Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup, download your history as a spreadsheet, or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">Export backup</button><button class="btn ghost small" id="csv">History (CSV)</button><button class="btn ghost small" id="imp">Import</button><button class="btn ghost small" id="tips">Show tips again</button><button class="btn ghost small" id="rst" style="color:var(--bad)">Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
     $('#v-settings').onchange = e => {
       const k = e.target.dataset.s; if (!k) return; const el = e.target; s[k] = el.type === 'checkbox' ? el.checked : (isNaN(el.value) ? el.value : +el.value);
-      if (k === 'theme') document.startViewTransition ? document.startViewTransition(applyTheme) : applyTheme(); if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
+      if (k === 'theme') document.startViewTransition && !window.MMMotion() ? document.startViewTransition(applyTheme) : applyTheme(); else if (DISPLAY.includes(k)) applyTheme();
+      if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
+    };
+    $('#v-settings').oninput = e => {
+      const k = e.target.dataset.vol; if (!k) return; s[k] = e.target.value / 100;
+      if (k === 'music') Snd.setVol(s.music, null); else { s.sound = s.sfx > 0; Snd.setVol(null, s.sfx); }
+      save();
     };
     $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = 'mental-maths-backup.json'; a.click(); };
+    $('#csv').onclick = () => {
+      const rows = [['date', 'exercise', 'questions', 'correct', 'accuracy_pct', 'score', 'avg_seconds', 'level']].concat(D.history.map(h => [new Date(h.d).toISOString(), (BY[h.m] || { n: h.m }).n, h.n, h.c, Math.round(h.c / h.n * 100), h.s, h.a, h.l]));
+      const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([rows.map(r => r.map(x => '"' + String(x).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'mental-maths-history.csv'; a.click(); toast(D.history.length ? 'History downloaded' : 'No history yet, so the file only has headings');
+    };
+    $('#tips').onclick = () => { try { ['mm_inktip', 'mm_shake'].forEach(k => localStorage.removeItem(k)); } catch (x) { } toast('Tips will appear again'); };
     $('#imp').onclick = () => $('#impF').click();
-    $('#impF').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.settings || !o.levels) throw 0; D = Object.assign(DEF(), o); save(); applyTheme(); toast('Progress imported'); renderSettings(); } catch (x) { toast('Not a valid backup file'); } }); };
+    $('#impF').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.settings || !o.levels) throw 0; D = Object.assign(DEF(), o); D.settings = Object.assign(DEF().settings, o.settings); save(); applyTheme(); toast('Progress imported'); renderSettings(); } catch (x) { toast('Not a valid backup file'); } }); };
     $('#rst').onclick = () => { if (confirm('Delete ALL progress on this device? This cannot be undone.')) { D = DEF(); save(); applyTheme(); toast('Progress reset'); renderSettings(); } };
   }
   RENDER.settings = renderSettings;

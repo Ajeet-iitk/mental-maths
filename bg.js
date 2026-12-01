@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   const cv = document.getElementById('bg'), c = cv.getContext('2d');
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  window.MMMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+  let reduce = MMMotion(); document.addEventListener('mm:prefs', () => { reduce = MMMotion(); });
   const rnd = (a, b) => a + Math.random() * (b - a);
   let W, H, dpr, petals = [], flies = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;
   const PINK = ['#efc6cc', '#f3d6d9', '#e8b3bb', '#f6e1e1'];
@@ -24,7 +25,7 @@
   }
   function frame(ts) {
     requestAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden || document.documentElement.dataset.petals === 'off') return;
     const dt = Math.min(40, ts - last || 16); last = ts; tw += dt * .001;
     wind = window.SakuraWind ? SakuraWind.get() : Math.sin(tw * .25) * .35 + .12;
     c.clearRect(0, 0, W, H);

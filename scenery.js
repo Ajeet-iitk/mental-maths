@@ -2,7 +2,7 @@
    and petals that shed from the canopies on a shared wind. */
 (function () {
   'use strict';
-  const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let reduce = window.MMMotion ? MMMotion() : matchMedia('(prefers-reduced-motion:reduce)').matches; document.addEventListener('mm:prefs', () => { reduce = window.MMMotion ? MMMotion() : reduce; });
   const night = () => document.documentElement.hasAttribute('data-night');
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const palette = () => night()
@@ -138,8 +138,9 @@
     gust, shake, storm
   };
   let last = 0;
-  if (!reduce) (function loop(ts) {
-    requestAnimationFrame(loop); if (document.hidden) { last = ts; return; }
+  (function loop(ts) {
+    requestAnimationFrame(loop); if (document.hidden || document.documentElement.dataset.trees === 'off') { last = ts; return; }
+    if (reduce) { [rB, rF, lB, lF, wA, wB].forEach(e => { if (e.style.transform) e.style.transform = ''; }); last = ts; return; }
     const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
     sp.v += (-16 * sp.x - 2.2 * sp.v) * dt; sp.x += sp.v * dt;
     const t = ts / 1000; w = wind(t); const a = w * .95 + sp.x, f = (n, d) => n.toFixed(d);

@@ -12,7 +12,7 @@
 <link rel="preload" href="fonts/ZenKakuGothicNew-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
-<script>try{var s=JSON.parse(localStorage.getItem('mm_v1')).settings;['theme','paper','lines','desk','spine','grain'].forEach(function(k){if(s[k])document.documentElement.dataset[k]=s[k]})}catch(e){}</script>
+<script>try{var s=JSON.parse(localStorage.getItem('mm_v1')).settings,d=document.documentElement;['theme','paper','lines','desk','spine','grain','size','keys'].forEach(function(k){if(s[k])d.dataset[k]=s[k]});if(s.reduce!==undefined)d.dataset.motion=s.reduce?'reduce':'off';['contrast','cb','plain','petals','trees','pops','dots'].forEach(function(k){if(s[k]!==undefined)d.dataset[k]=s[k]?'on':'off'})}catch(e){}</script>
 </head>
 <body>
 <!-- hand-inked rough edge used by stamps, seals and buttons -->

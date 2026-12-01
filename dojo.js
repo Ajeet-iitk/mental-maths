@@ -51,7 +51,7 @@
   function darumaHTML() {
     const g = D().goal, ws = A.weekStart(), cur = g && g.week === ws;
     if (!cur) return `<div class="daruma-wrap">${darumaSVG(false, false)}<div><p class="muted" style="margin-top:0">A <i>Daruma</i> doll is bought with both eyes blank. You paint one eye when you set a goal and the other when you achieve it. Set this week's goal:</p><div class="chips" id="goalPick">${[[100, 'Easy · 100 questions'], [250, 'Steady · 250'], [500, 'Keen · 500'], [1000, 'Intense · 1000']].map(x => `<button class="chip" data-goal="${x[0]}">${x[1]}</button>`).join('')}</div></div></div>`;
-    const done = A.weekQuestions(), pct = Math.min(100, Math.round(done / g.target * 100));
+    const done = Math.max(0, A.weekQuestions() - (g.base || 0)), pct = Math.min(100, Math.round(done / g.target * 100));
     return `<div class="daruma-wrap">${darumaSVG(true, !!g.done)}<div><p style="margin:0 0 4px"><b>${g.done ? 'Both eyes painted! Goal reached.' : 'One eye painted. Reach the goal to paint the other.'}</b></p><div class="gbar"><i style="width:${pct}%"></i></div><p class="muted sm" style="margin:6px 0 0">${Math.min(done, g.target)} of ${g.target} questions this week${g.done ? '' : ' · ' + Math.max(0, g.target - done) + ' to go'}</p><p class="muted sm">Fall seven times, get up eight.</p></div></div>`;
   }
 
@@ -121,7 +121,7 @@
       const can = $('#omiCan'); can.classList.add('shake'); A.sfx('flash'); setTimeout(() => { A.sfx('bell'); drawOmikuji(); $('#omiArea').innerHTML = omikujiHTML(); }, 1100); t.disabled = true; return;
     }
     if (t.dataset.omiPlay) return A.openSheet(t.dataset.omiPlay);
-    if (t.dataset.goal) { D().goal = { week: A.weekStart(), target: +t.dataset.goal, done: false }; A.checkGoal(); A.save(); A.sfx('ok'); $('#darumaArea').innerHTML = darumaHTML(); A.toast('First eye painted. Good luck!'); return; }
+    if (t.dataset.goal) { D().goal = { week: A.weekStart(), target: +t.dataset.goal, base: A.weekQuestions(), done: false }; A.checkGoal(); A.save(); A.sfx('ok'); $('#darumaArea').innerHTML = darumaHTML(); A.toast('First eye painted. Good luck!'); return; }
     if (t.id === 'zenGo') { if (zen.run) zenStop(false); else zenStart(); return; }
     if (t.dataset.hab != null) {
       const d = D(), k = A.today(), a = d.well[k] = d.well[k] || [0, 0, 0, 0, 0], i = +t.dataset.hab; a[i] = a[i] ? 0 : 1; A.sfx(a[i] ? 'ok' : 'click');
