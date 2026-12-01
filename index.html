@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mental Maths — 暗算 notebook</title>
-<meta name="description" content="A Japanese-notebook-styled mental maths trainer: 14 research-based exercises, adaptive difficulty, daily workout, timers, cassette music and stats. Works offline.">
+<title>Mental Maths — a notebook for your mind</title>
+<meta name="description" content="A Japanese-notebook-styled mental maths dojo: 18 research-based exercises, adaptive levels, daily workout, zen breathing, habits, guide and stats. Works offline.">
 <meta name="theme-color" content="#1c273f">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fonts/ShipporiMincho-800.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ShipporiMincho-800-k.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ZenKakuGothicNew-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
@@ -21,17 +20,23 @@
 <canvas id="bg" aria-hidden="true"></canvas>
 
 <header id="top">
-  <a class="logo" href="#home" aria-label="Mental Maths home"><span class="hk">算</span><span>Mental<b>Maths</b></span></a>
+  <a class="logo" href="#home" aria-label="Mental Maths home"><span class="hk">M</span><span class="lt">Mental<b>Maths</b></span></a>
   <nav id="nav" aria-label="Main">
-    <a href="#home" data-v="home"><i>稽</i><span>Train</span></a>
-    <a href="#explore" data-v="explore"><i>探</i><span>Explore</span></a>
-    <a href="#stats" data-v="stats"><i>進</i><span>Progress</span></a>
-    <a href="#learn" data-v="learn"><i>学</i><span>Science</span></a>
-    <a href="#settings" data-v="settings"><i>設</i><span>Settings</span></a>
+    <a href="#home" data-v="home"><svg class="ni" viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg><span>Train</span></a>
+    <a href="#dojo" data-v="dojo"><svg class="ni" viewBox="0 0 24 24"><path d="M2.5 5c6 1.6 13 1.6 19 0M5 9h14M7 6v15M17 6v15M9.5 9v3M14.5 9v3"/></svg><span>Dojo</span></a>
+    <a href="#explore" data-v="explore" class="dk"><svg class="ni" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>Explore</span></a>
+    <a href="#stats" data-v="stats"><svg class="ni" viewBox="0 0 24 24"><path d="M4 20V11M10 20V5M16 20v-6M2.5 20.5h19"/></svg><span>Progress</span></a>
+    <a href="#guide" data-v="guide"><svg class="ni" viewBox="0 0 24 24"><path d="M3.5 5.5c3-1 6-1 8.5 1 2.5-2 5.500-2 8.500-1v13c-3-1-6-1-8.500 1-2.500-2-5.500-2-8.500-1zM12 6.500v13"/></svg><span>Guide</span></a>
+    <a href="#learn" data-v="learn" class="dk"><svg class="ni" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9.500a2 2 0 0 0 1.800 3h10.400a2 2 0 0 0 1.800-3L14 9V3"/><path d="M7.500 15h9"/></svg><span>Science</span></a>
+    <a href="#settings" data-v="settings" class="dk"><svg class="ni" viewBox="0 0 24 24"><path d="M3 7h11M18 7h3M3 17h3M10 17h11"/><circle cx="16" cy="7" r="2.200"/><circle cx="8" cy="17" r="2.200"/></svg><span>Settings</span></a>
+    <button type="button" id="moreBtn" class="mb" aria-label="More pages"><svg class="ni" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.700"/><circle cx="12" cy="12" r="1.700"/><circle cx="19" cy="12" r="1.700"/></svg><span>More</span></button>
   </nav>
   <div class="tools">
     <button id="musicBtn" class="ibtn" aria-label="Cassette player" aria-expanded="false"><span class="mini"><i></i><i></i></span></button>
-    <button id="themeBtn" class="ibtn" aria-label="Toggle day / night"><span class="sun">日</span><span class="moon">月</span></button>
+    <button id="themeBtn" class="ibtn" aria-label="Toggle day / night">
+      <svg class="sun" viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="4.200" fill="currentColor" stroke="none"/><path d="M12 2.500v2.800M12 18.700v2.800M2.500 12h2.800M18.700 12h2.800M5.200 5.200l2 2M16.800 16.800l2 2M5.200 18.800l2-2M16.800 7.200l2-2" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" width="20" height="20"><path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z" fill="currentColor"/></svg>
+    </button>
   </div>
 </header>
 
@@ -49,14 +54,14 @@
   <!-- HOME -->
   <section id="v-home" class="view">
     <div class="hero">
-      <div class="tate" aria-hidden="true">暗算</div>
+      <div class="tate" aria-hidden="true">MENTAL MATHS</div>
       <div class="heroText">
         <span class="pill" id="greet">Welcome</span>
         <h1>Train your <span class="grad">mental maths</span>, one page at a time.</h1>
-        <p class="lead">14 research-based exercises that adapt to you, from 7×8 to 3-digit mastery. Ten quiet minutes a day builds speed, working memory and number sense. 暗算 (<i>anzan</i>) means "mental arithmetic".</p>
+        <p class="lead">18 research-based exercises that adapt to you, from 7×8 to 3-digit mastery. Ten quiet minutes a day builds speed, working memory and focus. In Japan, mental arithmetic on the soroban is called <i>anzan</i>.</p>
         <div class="cta">
-          <button class="btn big" id="startWk">Start today's workout</button>
-          <a class="btn ghost big" href="#explore">Explore</a>
+          <button class="btn big" id="startWk">Start today's kata</button>
+          <a class="btn ghost big" href="#guide">How it works</a>
         </div>
         <div class="chips" id="heroChips"></div>
       </div>
@@ -70,6 +75,8 @@
     <div id="modeGrid"></div>
   </section>
 
+  <section id="v-dojo" class="view" hidden></section>
+
   <!-- EXPLORE -->
   <section id="v-explore" class="view" hidden>
     <h2>Explore everything inside</h2>
@@ -79,6 +86,7 @@
   </section>
 
   <section id="v-stats" class="view" hidden></section>
+  <section id="v-guide" class="view" hidden></section>
   <section id="v-learn" class="view" hidden></section>
   <section id="v-settings" class="view" hidden></section>
 
@@ -87,9 +95,12 @@
     <div class="ptop">
       <button id="quit" class="ibtn" aria-label="Quit session">✕</button>
       <div class="pmeta"><b id="pTitle"></b><span id="pProg"></span></div>
-      <div class="pstat"><span id="pLives"></span><span id="pStreak" title="Streak"></span><b id="pScore">0</b></div>
+      <button id="pdBtn" class="ibtn" aria-label="Pencil for rough work" aria-pressed="false" title="Rough work (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button>
+      <div class="pstat"><span id="pLives"></span><span id="pStreak" title="Combo"></span><b id="pScore">0</b></div>
     </div>
     <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="dots" id="pDots"></div>
+    <div class="pdbar" id="pdBar" hidden><button class="btn small" data-a="p">Pencil</button><button class="btn small ghost" data-a="e">Eraser</button><button class="btn small ghost" data-a="undo">Undo</button><button class="btn small ghost" data-a="clear">Clear</button><span class="hint">Write or draw rough work anywhere on the paper.</span></div>
     <div id="pArea"></div>
   </section>
 
@@ -104,6 +115,9 @@
 <script src="audio.js"></script>
 <script src="bg.js"></script>
 <script src="app.js"></script>
+<script src="dojo.js"></script>
 <script src="fx.js"></script>
+<script src="scenery.js"></script>
+<script src="ink.js"></script>
 </body>
 </html>

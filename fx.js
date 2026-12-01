@@ -4,8 +4,8 @@
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
-  /* ink splash where you tap (not on controls, which get their own feedback) */
-  document.addEventListener('pointerdown', e => { if (window.BG) BG.ink(e.clientX, e.clientY); });
+  /* header gets a solid desk background only once you scroll (so the scenery shows at the top) */
+  const sc = () => document.body.classList.toggle('scrolled', scrollY > 8); addEventListener('scroll', sc, { passive: true }); sc();
 
   /* papers drop onto the desk as they scroll into view */
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { threshold: .06 }) : null;

@@ -1,76 +1,95 @@
-# 🧠 Mental Maths
+# Mental Maths
 
-**A fast, free, mobile-friendly mental-maths trainer, designed as a Japanese stab-bound notebook** with 14 research-based exercises, adaptive difficulty (levels 1–10), a daily workout, timers, live generated music, day/night mode and progress tracking. No installs, no accounts, no tracking: everything runs in your browser and works offline.
+**A fast, free, mobile-friendly mental-maths dojo, designed as a Japanese stab-bound notebook.** 18 research-based exercises, adaptive levels (Shu-Ha-Ri), a daily kata, timers, a breathing garden, habit strips, a built-in guide and generated music. No installs, no accounts, no tracking: everything runs in your browser and works offline.
 
 ### 👉 **[Play it live → ajeet-iitk.github.io/mental-maths](https://ajeet-iitk.github.io/mental-maths/)**
 
 <p align="center">
-  <img src="screenshots/home-night.png" alt="Home screen, night mode" width="49%">
-  <img src="screenshots/home-day.png" alt="Home screen, day mode" width="49%">
+  <img src="screenshots/home-day.png" alt="Home screen in day mode with sakura trees" width="49%">
+  <img src="screenshots/home-night.png" alt="Home screen at night with moon and fireflies" width="49%">
 </p>
-
 <p align="center">
-  <img src="screenshots/mobile-home-day.png" alt="Mobile home" width="23%">
-  <img src="screenshots/mobile-play-day.png" alt="Mobile keypad" width="23%">
-  <img src="screenshots/mobile-target-night.png" alt="Make the Target puzzle" width="23%">
-  <img src="screenshots/mobile-result-night.png" alt="Round results" width="23%">
+  <img src="screenshots/dojo.png" alt="The Dojo: omikuji fortune, Daruma goal, zen garden" width="49%">
+  <img src="screenshots/guide.png" alt="The Guide page" width="49%">
+</p>
+<p align="center">
+  <img src="screenshots/mobile-home.png" alt="Mobile home" width="19%">
+  <img src="screenshots/mobile-pencil.png" alt="Rough work with the pencil" width="19%">
+  <img src="screenshots/mobile-soroban.png" alt="Soroban Visualiser" width="19%">
+  <img src="screenshots/mobile-karuta.png" alt="Karuta Match memory cards" width="19%">
+  <img src="screenshots/mobile-compare.png" alt="Quick Compare" width="19%">
 </p>
 
-## ✨ What's inside
+## What's inside
 
-### 14 exercises (each with 10 difficulty levels)
+### 18 exercises, each with 10 levels
 | Group | Exercises |
 |---|---|
-| **Core calculation** | ➕ Add & Subtract · ✖️ Multiply · ➗ Divide · 🧮 Order of Operations · 🔲 Squares, Cubes & Roots · ％ Fractions & Percent |
-| **Speed tricks & number sense** | 🪄 Trick Trainer (11 shortcuts) · 🎯 Estimation · ⚖️ Quick Compare |
-| **Memory & reasoning** | ⚡ Flash Total (anzan-style) · 🧠 Math N-Back · 🧩 Number Patterns · 🔍 Solve for X · 🎲 Make the Target (24 game) |
+| **Core calculation** | Add & Subtract · Multiply · Divide · Order of Operations · Squares, Cubes & Roots · Fractions & Percent |
+| **Speed tricks & number sense** | Trick Trainer (11 shortcuts) · Estimation (with a number line) · Quick Compare |
+| **Reasoning & logic** | Solve for X · Number Patterns · Make the Target (the "24 game") |
+| **Memory, focus & visualisation** | Flash Total (anzan style) · Math N-Back · **Digit Span** · **Karuta Match** (memory cards) · **Focus Dojo** (go/no-go with rule switching) · **Soroban Visualiser** (read and set an abacus) |
 
 ### Training features
-- **Adaptive difficulty**: levels rise when you are accurate *and* fast, ease off when you struggle. Starts at 7×8, ends at 3-digit × 3-digit, 4-digit sums, 3-back and multi-step algebra.
-- **Daily workout**: a rotating 5-exercise, ~5-minute routine, tuned to your levels.
-- **Smart mistake review**: wrong answers return later as spaced-repetition "review" questions.
-- **Formats & timers**: Classic (optional per-question countdown), ⏱ Sprint (30 s–5 min), ❤️ Survival (3 lives, rising difficulty), 🧘 Zen (no timers).
-- **Progress**: XP, 8 ranks (Rookie → Human Calculator), daily streaks, 12 badges, 14-day activity chart, per-exercise accuracy/speed and focus suggestions.
+- **Adaptive difficulty with Shu-Ha-Ri stages**: levels rise when you are accurate *and* fast and ease when you struggle. Levels 1-3 are *Shu* (learn the forms), 4-7 *Ha* (adapt), 8-10 *Ri* (master).
+- **Daily kata**: a rotating 5-exercise, ~5-minute routine tuned to your levels.
+- **Smart mistake review**: wrong answers return later as spaced-repetition review questions.
+- **Formats & timers**: Classic (optional per-question countdown), Sprint (30 s to 5 min), Survival (3 lives, rising difficulty), Zen (no timers).
+- **Pencil for rough work**: tap the pencil in any game (or press **P**) and write on the paper with your finger, stylus or mouse. It clears with each question. On a laptop you can also just drag the mouse on blank paper on any page.
+- **Progress**: XP and eight dojo belts (White to Grandmaster), streaks, 15 badges, a **Kaizen report** (this week vs last week), per-exercise stats and focus suggestions, and a per-question timeline after every round.
 - **Explanations**: every miss shows the answer and the rule or trick behind it.
 
-### Atmosphere
-- 🌗 **Day / Night mode** with a circular-reveal transition (follows your device by default)
-- 🎵 **Music**: synthesised live with WebAudio, so no audio files and no copyright issues
-- 🔊 Synthesised sound effects, haptics on phones
-- 📓 **Washi-notebook interface** (inspired by Japanese stationery & craft): kinari washi paper with fibre texture and ruled lines, a vermilion margin, an indigo cloth spine with sashiko-style stitching, index tabs, taped index cards, paper clips and a *seigaiha* (wave) pattern desk. Sumi ink, ai indigo, shu vermilion, matcha and kincha gold, with a "night paper" variant
-- 🔴 **Hanko seals**: a vermilion stamp slams onto each answer (正 right, 惜 near miss) and grades each round (満 優 良 努 習); exercise icons are kanji seals instead of emoji
-- 🪵 **Soroban-style wooden keypad**, a timer that burns down like a *senko* incense stick, a pencil cursor that becomes a hanko stamp over buttons, an *ensō* circle that draws itself, and sakura petals (day) or fireflies (night) drifting over the page
-- 📼 **Cassette player** for the music: three generated tracks in Japanese scales (Hirajoshi, Yo, In) with spinning reels
-- ⌨️ **Any keyboard works**: laptop keys, the on-screen keypad, or your phone's own keyboard (choose in Settings → Answer input)
-- 🧭 **Explore** page that lists everything, with search, filters and tilt-on-hover cards
-- 📲 Installable PWA, fully offline
+### The Dojo (look after the brain)
+- **Omikuji**: a daily fortune slip with an evidence-based brain tip, a lucky number and a lucky exercise.
+- **Daruma weekly goal**: paint one eye when you set a goal and the other when you reach it.
+- **Zen garden**: guided breathing (box, 4-7-8, slow) with a raked-sand garden and a temple bell.
+- **Habit strips (tanzaku)**: sleep, movement, water, screen breaks and learning, with a 7-day view.
 
-## 🔬 The science (and an honest note)
-The training leans on well-supported learning principles: **retrieval practice** (Roediger & Karpicke, 2006), **spaced repetition** (Cepeda et al., 2006), **adaptive/deliberate practice**, **strategy instruction** and **number-sense** training (Halberda et al., 2008), plus **working-memory** tasks (n-back, flash totals). 
+### Guide
+A built-in **Guide** page explains where everything is, which exercise to use for which goal ("Find my exercise"), how each format works, how to read the screen, the controls for every game, a weekly routine, FAQs and a glossary of the Japanese words used.
+
+### Design inspired by Japanese stationery and craft
+- A **stab-bound notebook** on an indigo cloth desk with a *seigaiha* wave pattern: washi paper with fibre texture, ruled lines, a vermilion margin, a stitched cloth spine, index tabs, washi tape and paper clips
+- **Sakura scenery**: blossom trees beside the notebook, a vermilion sun by day and a moon with fireflies at night, plus a sumi-e blossom branch printed on the page. Petals drift across the screen by day.
+- **Hanko seals** stamp every answer; the timer is a **senko incense stick** that burns down; the keypad is made of **soroban-style wooden tiles**
+- **Cassette player** for the music: three generated tracks in Japanese scales (Hirajoshi, Yo, In)
+- Pencil and stamp cursors, an *ensō* circle that draws itself, a haiku after each round
+- All text is in English; Japanese terms (dojo, kata, kaizen…) are explained in the Guide
+- Day / night themes with a circular-reveal transition (follows your device by default)
+
+### Built to be fast and mobile friendly
+- Plain HTML/CSS/JS with zero dependencies and self-hosted fonts; installable and fully offline (PWA)
+- Bottom tab bar with a **More** menu on phones, thumb-sized wooden keys, an on-screen keypad *or* your phone's own keyboard (Settings → Answer input), and no horizontal scrolling at any width from 320 px up (checked automatically at seven screen sizes)
+- Works with a laptop keyboard, touch, stylus or mouse
+
+## The science (and an honest note)
+The training leans on well-supported learning principles: **retrieval practice** (Roediger & Karpicke, 2006), **spaced repetition** (Cepeda et al., 2006), **adaptive/deliberate practice**, **strategy instruction**, **number-sense** training (Halberda et al., 2008), and **working-memory, inhibition and flexibility** tasks (n-back, digit span, go/no-go). The Dojo adds sleep, exercise and slow-breathing habits.
 
 > ⚠️ No game has been *proven* to raise IQ. Working-memory training mostly improves the trained tasks (Melby-Lervåg et al., 2016). What the evidence does support is faster, more accurate calculation, stronger number sense and better strategy use, especially with short daily practice. The in-app **Science** page has the details and references.
 
-## 🚀 Run locally
-No build step. It's plain HTML/CSS/JS (≈ 100 KB of code plus ≈ 200 KB of self-hosted fonts, zero dependencies).
+## Run locally
+No build step.
 ```bash
 git clone https://github.com/Ajeet-iitk/mental-maths.git
 cd mental-maths
 python -m http.server 8000     # then open http://localhost:8000
 ```
 
-## 🗂 Structure
+## Structure
 | File | Purpose |
 |---|---|
 | `index.html`, `style.css`, `fonts.css` | App shell, responsive layout, day/night themes, washi-notebook styling, self-hosted fonts (Shippori Mincho, Zen Kaku Gothic New, Klee One) |
-| `gen.js` | Question generators for all 14 exercises (pure logic, unit-testable in Node) |
-| `app.js` | Sessions, adaptive engine, scoring, stats, badges, settings, Explore |
+| `gen.js` | Question generators and puzzle logic for all 18 exercises (pure, unit-testable in Node) |
+| `app.js` | Sessions, adaptive engine, game runners, scoring, stats, badges, settings, Explore |
+| `dojo.js` | Dojo (omikuji, Daruma, zen garden, habits) and the Guide page |
+| `ink.js` | Pencil scribbling and rough-work mode |
+| `scenery.js` | Sakura trees, sun / moon and the page watermark |
 | `audio.js` | Procedural music + sound effects (WebAudio) |
-| `bg.js` | Sakura petals / fireflies, ink splashes and the petal-shower celebration |
-| `fx.js` | Ink splash on tap, papers-drop scroll reveal, maths-fact ticker |
+| `bg.js`, `fx.js` | Falling petals / fireflies, celebrations, scroll reveal, ticker |
 | `sw.js`, `manifest.webmanifest`, `icon.svg` | Offline support and install metadata |
 
-## 🔒 Privacy
+## Privacy
 All progress is stored in your browser's `localStorage` only. Export/import a JSON backup from **Settings**.
 
-## 📄 License
+## License
 MIT: free to use, modify and share.

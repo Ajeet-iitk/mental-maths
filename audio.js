@@ -97,6 +97,7 @@
         case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, t + i * .09, .4, 'triangle', .4, sfx)); break;
         case 'flash': note(780, t, .08, 'sine', .3, sfx); break;
         case 'click': note(380, t, .05, 'triangle', .25, sfx); break;
+        case 'bell': [528, 1056, 1584].forEach((f, i) => note(f, t, 3.2 - i * .7, 'sine', .32 / (i + 1), sfx)); break;
       }
     }
   };

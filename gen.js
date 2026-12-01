@@ -140,7 +140,7 @@
       if (g >= lo && g <= hi && A.v !== B.v) break;
     }
     if (A.v === B.v) B.v += 1;
-    return { prompt: 'Which is larger?', kind: 'choice', choices: [{ label: A.l, value: 'A' }, { label: B.l, value: 'B' }], answer: A.v > B.v ? 'A' : 'B', show: A.v > B.v ? A.l : B.l, explain: `${A.l} = ${+A.v.toFixed(3)}, ${B.l} = ${+B.v.toFixed(3)}` };
+    return { prompt: 'Which is larger?', long: true, kind: 'choice', choices: [{ label: A.l, value: 'A' }, { label: B.l, value: 'B' }], answer: A.v > B.v ? 'A' : 'B', show: A.v > B.v ? A.l : B.l, explain: `${A.l} = ${+A.v.toFixed(3)}, ${B.l} = ${+B.v.toFixed(3)}` };
   }
   /* ---------- Running total (flash) ---------- */
   function flash(L) {
@@ -181,7 +181,8 @@
   function seq(L) {
     const g = pick(SEQ[L])();
     const k = L <= 3 ? 4 : L <= 6 ? 5 : 6;
-    return { prompt: g.t.slice(0, k).join(', ') + ', ?', answer: g.t[k], neg: g.t.some(x => x < 0), explain: 'Rule: ' + g.rule, long: true };
+    const shown = g.t.slice(0, k);
+    return { prompt: shown.map(n => `<span class="st">${n}</span>`).join('') + '<span class="st q">?</span>', label: shown.join(', ') + ', ?', tiles: true, answer: g.t[k], neg: g.t.some(x => x < 0), explain: 'Rule: ' + g.rule };
   }
   /* ---------- Solve for x ---------- */
   function lt(a, b) { return `${a === 1 ? '' : a === -1 ? '−' : a}x` + (b ? ` ${b < 0 ? '−' : '+'} ${Math.abs(b)}` : ''); }
@@ -264,8 +265,60 @@
     return { n, ms, trials };
   }
 
-  const PAR = { add: [2.5, 1.3], mul: [2.5, 1.6], div: [3, 1.6], mix: [5, 1.6], sq: [2.5, 1], frac: [4, 1.5], trick: [5, 1.5], est: [6, 1], cmp: [3, .4], flash: [4, .8], seq: [8, 2], alg: [6, 2.5], g24: [30, 6] };
-  const GEN = { add, mul, div, mix, sq, frac, trick, est, cmp, flash, seq, alg, g24 };
+
+  /* ---------- Digit span (working memory) ---------- */
+  function span(L) {
+    const n = Math.min(11, 3 + Math.floor(L * .8)), back = L >= 6, it = [];
+    while (it.length < n) { const d = R(0, 9); if (it.length && it[it.length - 1] === d) continue; it.push(d); }
+    const str = (back ? it.slice().reverse() : it).join('');
+    return { prompt: back ? 'Type the digits in <b>reverse</b> order' : 'Type the digits you saw', sub: back ? 'Last digit first' : '', long: true, str: true, ansStr: str, answer: Number(str), show: str,
+      flash: { items: it, ms: [null, 900, 880, 860, 840, 820, 800, 780, 760, 740, 720][L], plain: true }, explain: 'Sequence was ' + it.join(' ') };
+  }
+  /* ---------- Soroban visualiser ---------- */
+  function sor(L) {
+    const d = [1, 2, 2, 3, 3, 4, 4, 5, 5, 6][L - 1], n = R(d === 1 ? 1 : Math.pow(10, d - 1), Math.pow(10, d) - 1);
+    const mode = L <= 2 ? 'read' : (Math.random() < .5 ? 'set' : 'read');
+    const explain = 'On each rod the top bead is worth 5 and every bottom bead is worth 1. Only beads pushed toward the centre bar count.';
+    if (mode === 'read') return { prompt: 'What number is on the soroban?', soroban: n, rods: d, answer: n, show: String(n), long: true, explain };
+    return { kind: 'soroban', prompt: `Set <b>${n}</b> on the soroban`, number: n, rods: d, answer: n, show: String(n), long: true, explain };
+  }
+  /* ---------- Karuta match (memory) ---------- */
+  function fmtNum(a) { return String(+Number(a).toFixed(3)); }
+  function karutaDeck(L) {
+    const pairs = [3, 4, 5, 6, 6, 8, 8, 10, 10, 12][L - 1], pool = L <= 3 ? [['mul', L + 1]] : L <= 6 ? [['mul', L], ['sq', 2], ['add', 3]] : [['mul', 6], ['sq', 5], ['trick', 4]];
+    const seen = new Set(), items = [];
+    for (let guard = 0; items.length < pairs && guard < 500; guard++) {
+      const [m, lv] = pick(pool), q = GEN[m](lv), a = fmtNum(q.answer);
+      if (q.tol || !Number.isFinite(q.answer) || seen.has(a) || a.length > 6 || plainLen(q.prompt) > 11) continue;
+      seen.add(a); items.push({ q: String(q.prompt).replace(/<[^>]*>/g, ''), a });
+    }
+    const cards = []; items.forEach((it, i) => { cards.push({ id: i, t: it.q, k: 'q' }, { id: i, t: it.a, k: 'a' }); });
+    return { cols: cards.length <= 6 ? 3 : 4, preview: Math.max(1.5, 4.2 - L * .28), cards: shuffle(cards), pairs: items.length };
+  }
+  const plainLen = s => String(s).replace(/<[^>]*>/g, '').length;
+  /* ---------- Focus dojo (go / no-go with rule switching) ---------- */
+  const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+  const RULES = {
+    even: ['even', n => n % 2 === 0], odd: ['odd', n => n % 2 === 1], m3: ['a multiple of 3', n => n % 3 === 0], m5: ['a multiple of 5', n => n % 5 === 0],
+    gt50: ['greater than 50', n => n > 50], lt30: ['less than 30', n => n < 30], sqr: ['a square number', n => Number.isInteger(Math.sqrt(n))], prime: ['a prime number', isPrime],
+    evenBig: ['even AND over 40', n => n % 2 === 0 && n > 40], m4or7: ['a multiple of 4 OR 7', n => n % 4 === 0 || n % 7 === 0], oddSmall: ['odd AND under 50', n => n % 2 === 1 && n < 50]
+  };
+  function focusStream(L) {
+    const sets = L <= 3 ? [['even'], ['m5'], ['gt50']] : L <= 6 ? [['even', 'm3'], ['odd', 'gt50'], ['m5', 'lt30']] : [['evenBig', 'prime'], ['m4or7', 'oddSmall'], ['sqr', 'evenBig']];
+    const keys = pick(sets), rules = keys.map(k => ({ t: RULES[k][0], f: RULES[k][1] }));
+    const total = 30, every = L <= 3 ? 0 : L <= 6 ? 10 : 7, ms = [null, 1900, 1800, 1700, 1600, 1500, 1400, 1300, 1200, 1100, 1000][L], mx = 99;
+    const trials = []; let ri = 0;
+    for (let i = 0; i < total; i++) {
+      let sw = false; if (every && i > 0 && i % every === 0) { ri = (ri + 1) % rules.length; sw = true; }
+      const wantGo = Math.random() < .42; let n, g = 0;
+      do n = R(1, mx); while (rules[ri].f(n) !== wantGo && ++g < 200);
+      trials.push({ n, ri, go: rules[ri].f(n), sw });
+    }
+    return { ms, rules, trials };
+  }
+
+  const PAR = { span: [6, 1.5], sor: [5, 2.5], add: [2.5, 1.3], mul: [2.5, 1.6], div: [3, 1.6], mix: [5, 1.6], sq: [2.5, 1], frac: [4, 1.5], trick: [5, 1.5], est: [6, 1], cmp: [3, .4], flash: [4, .8], seq: [8, 2], alg: [6, 2.5], g24: [30, 6] };
+  const GEN = { span, sor, add, mul, div, mix, sq, frac, trick, est, cmp, flash, seq, alg, g24 };
   function gen(mode, L) {
     L = Math.max(1, Math.min(10, L | 0));
     const q = GEN[mode](L);
@@ -273,6 +326,6 @@
     q.par = q.par || PAR[mode][0] + PAR[mode][1] * L;
     return q;
   }
-  const api = { gen, nbackStream, solve, checkExpr, TRICKS, ev, MODE_IDS: Object.keys(GEN).concat('nback') };
+  const api = { gen, nbackStream, karutaDeck, focusStream, solve, checkExpr, TRICKS, ev, MODE_IDS: Object.keys(GEN).concat(['nback', 'karuta', 'focus']) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MM = api;
 })(typeof window !== 'undefined' ? window : globalThis);
