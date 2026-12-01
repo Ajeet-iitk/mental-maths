@@ -23,43 +23,44 @@
   /* ================= content ================= */
   const CATS = ['Core calculation', 'Speed tricks & number sense', 'Memory & reasoning'];
   const MODES = [
-    { id: 'add', n: 'Add & Subtract', i: '➕', c: 0, d: 'Sums and differences growing from 1-digit to 4-digit, multi-term.', s: 'Fluent arithmetic frees working memory for harder problems.' },
-    { id: 'mul', n: 'Multiply', i: '✖️', c: 0, d: 'Times tables to 20×20, then 2- and 3-digit products.', s: 'Retrieval practice (testing effect) cements facts far better than re-reading.' },
-    { id: 'div', n: 'Divide', i: '➗', c: 0, d: 'Exact division, then long quotients and half-remainders.', s: 'Inverse practice links multiplication facts both ways.' },
-    { id: 'mix', n: 'Order of Operations', i: '🧮', c: 0, d: 'Brackets, mixed operations — hold partial results in your head.', s: 'Trains planning and working-memory updating.' },
-    { id: 'sq', n: 'Squares, Cubes & Roots', i: '🔲', c: 0, d: 'Squares to 120, cubes, square and cube roots.', s: 'Memorised anchors make estimation and tricks possible.' },
-    { id: 'frac', n: 'Fractions & Percent', i: '％', c: 0, d: 'Fraction ↔ decimal ↔ percent, discounts, reverse percentages.', s: 'Rational-number fluency strongly predicts later maths success.' },
-    { id: 'trick', n: 'Trick Trainer', i: '🪄', c: 1, d: 'Learn and drill 11 shortcuts (×11, near-100, difference of squares…).', s: 'Strategy instruction beats brute force; worked examples speed up learning.' },
-    { id: 'est', n: 'Estimation', i: '🎯', c: 1, d: 'Get within 25% → 4% of big calculations, fast.', s: 'Approximate number sense is trainable and links to maths ability.' },
-    { id: 'cmp', n: 'Quick Compare', i: '⚖️', c: 1, d: 'Which is bigger? Gaps shrink from 70% to under 2%.', s: 'Numerical comparison sharpens the "approximate number system".' },
-    { id: 'alg', n: 'Solve for X', i: '🔍', c: 2, d: 'From x + 7 = 12 up to equations with brackets on both sides.', s: 'Mental algebra builds abstract reasoning.' },
-    { id: 'flash', n: 'Flash Total', i: '⚡', c: 2, d: 'Numbers flash one by one — keep the running total (anzan style).', s: 'Mimics abacus / anzan mental calculation; loads working memory.' },
-    { id: 'nback', n: 'Math N-Back', i: '🧠', c: 2, d: 'Does this result match the one N steps ago? 1-back → 3-back.', s: 'N-back loads working-memory updating (transfer to IQ is debated).' },
-    { id: 'seq', n: 'Number Patterns', i: '🧩', c: 2, d: 'Find the rule, give the next number — 10 levels of logic.', s: 'Inductive reasoning is a core component of fluid intelligence tests.' },
-    { id: 'g24', n: 'Make the Target', i: '🎲', c: 2, d: 'Combine numbers with + − × ÷ to hit the target (the "24 game").', s: 'Flexible problem solving and mental search.' }
+    { id: 'add', n: 'Add & Subtract', i: '足', c: 0, d: 'Sums and differences growing from 1-digit to 4-digit, multi-term.', s: 'Fluent arithmetic frees working memory for harder problems.' },
+    { id: 'mul', n: 'Multiply', i: '掛', c: 0, d: 'Times tables to 20×20, then 2- and 3-digit products.', s: 'Retrieval practice (testing effect) cements facts far better than re-reading.' },
+    { id: 'div', n: 'Divide', i: '割', c: 0, d: 'Exact division, then long quotients and half-remainders.', s: 'Inverse practice links multiplication facts both ways.' },
+    { id: 'mix', n: 'Order of Operations', i: '順', c: 0, d: 'Brackets, mixed operations — hold partial results in your head.', s: 'Trains planning and working-memory updating.' },
+    { id: 'sq', n: 'Squares, Cubes & Roots', i: '乗', c: 0, d: 'Squares to 120, cubes, square and cube roots.', s: 'Memorised anchors make estimation and tricks possible.' },
+    { id: 'frac', n: 'Fractions & Percent', i: '分', c: 0, d: 'Fraction ↔ decimal ↔ percent, discounts, reverse percentages.', s: 'Rational-number fluency strongly predicts later maths success.' },
+    { id: 'trick', n: 'Trick Trainer', i: '術', c: 1, d: 'Learn and drill 11 shortcuts (×11, near-100, difference of squares…).', s: 'Strategy instruction beats brute force; worked examples speed up learning.' },
+    { id: 'est', n: 'Estimation', i: '概', c: 1, d: 'Get within 25% → 4% of big calculations, fast.', s: 'Approximate number sense is trainable and links to maths ability.' },
+    { id: 'cmp', n: 'Quick Compare', i: '比', c: 1, d: 'Which is bigger? Gaps shrink from 70% to under 2%.', s: 'Numerical comparison sharpens the "approximate number system".' },
+    { id: 'alg', n: 'Solve for X', i: '解', c: 2, d: 'From x + 7 = 12 up to equations with brackets on both sides.', s: 'Mental algebra builds abstract reasoning.' },
+    { id: 'flash', n: 'Flash Total', i: '閃', c: 2, d: 'Numbers flash one by one — keep the running total (anzan style).', s: 'Mimics abacus / anzan mental calculation; loads working memory.' },
+    { id: 'nback', n: 'Math N-Back', i: '憶', c: 2, d: 'Does this result match the one N steps ago? 1-back → 3-back.', s: 'N-back loads working-memory updating (transfer to IQ is debated).' },
+    { id: 'seq', n: 'Number Patterns', i: '列', c: 2, d: 'Find the rule, give the next number — 10 levels of logic.', s: 'Inductive reasoning is a core component of fluid intelligence tests.' },
+    { id: 'g24', n: 'Make the Target', i: '的', c: 2, d: 'Combine numbers with + − × ÷ to hit the target (the "24 game").', s: 'Flexible problem solving and mental search.' }
   ];
   const BY = Object.fromEntries(MODES.map(m => [m.id, m]));
   const FORMATS = [
-    { id: 'classic', n: '🎯 Classic', d: 'Your round length & timer from Settings' },
-    { id: 'sprint', n: '⏱ Sprint', d: 'Beat the clock — as many as you can' },
-    { id: 'survival', n: '❤️ Survival', d: '3 lives, rising difficulty, countdown' },
-    { id: 'zen', n: '🧘 Zen', d: 'No timers, no pressure' }
+    { id: 'classic', n: 'Classic', d: 'Your round length & timer from Settings' },
+    { id: 'sprint', n: 'Sprint', d: 'Beat the clock — as many as you can' },
+    { id: 'survival', n: 'Survival', d: '3 lives, rising difficulty, countdown' },
+    { id: 'zen', n: 'Zen', d: 'No timers, no pressure' }
   ];
   const RANKS = [[0, 'Rookie'], [300, 'Apprentice'], [1000, 'Calculator'], [2500, 'Adept'], [6000, 'Prodigy'], [12000, 'Savant'], [25000, 'Grandmaster'], [50000, 'Human Calculator']];
+  const RANKK = ['初', '習', '算', '達', '秀', '智', '師', '極'];
   const rankOf = xp => { let i = 0; RANKS.forEach((r, k) => { if (xp >= r[0]) i = k; }); const nx = RANKS[i + 1]; return { name: RANKS[i][1], i, pct: nx ? (xp - RANKS[i][0]) / (nx[0] - RANKS[i][0]) : 1, next: nx }; };
   const BADGES = [
-    ['first', '🌱', 'First steps', 'Finish a session', d => d.history.length >= 1],
-    ['q100', '💯', 'Century', '100 correct answers', d => tot(d).c >= 100],
-    ['q1000', '🏛️', 'Thousand club', '1,000 correct answers', d => tot(d).c >= 1000],
-    ['s3', '🔥', 'On fire', '3-day streak', () => streak() >= 3],
-    ['s7', '📅', 'Week warrior', '7-day streak', () => streak() >= 7],
-    ['s30', '🗓️', 'Unstoppable', '30-day streak', () => streak() >= 30],
-    ['l5', '📈', 'Rising', 'Reach level 5 in any exercise', d => Object.values(d.levels).some(v => v >= 5)],
-    ['l10', '👑', 'Max level', 'Reach level 10 in any exercise', d => Object.values(d.levels).some(v => v >= 10)],
-    ['run20', '🚀', 'Streak master', '20 correct in a row', d => d.bestStreak >= 20],
-    ['perf', '✨', 'Flawless', '100% on a 10+ question round', d => d.history.some(h => h.n >= 10 && h.c === h.n)],
-    ['all', '🧭', 'Explorer', 'Try all 14 exercises', d => Object.keys(d.stats).length >= 14],
-    ['fast', '⚡', 'Speed demon', 'Average under 2.5 s over 10+ questions', d => d.history.some(h => h.n >= 10 && h.a < 2.5 && h.c / h.n > .8)]
+    ['first', '初', 'First steps', 'Finish a session', d => d.history.length >= 1],
+    ['q100', '百', 'Century', '100 correct answers', d => tot(d).c >= 100],
+    ['q1000', '千', 'Thousand club', '1,000 correct answers', d => tot(d).c >= 1000],
+    ['s3', '三', 'On fire', '3-day streak', () => streak() >= 3],
+    ['s7', '七', 'Week warrior', '7-day streak', () => streak() >= 7],
+    ['s30', '継', 'Unstoppable', '30-day streak', () => streak() >= 30],
+    ['l5', '昇', 'Rising', 'Reach level 5 in any exercise', d => Object.values(d.levels).some(v => v >= 5)],
+    ['l10', '極', 'Max level', 'Reach level 10 in any exercise', d => Object.values(d.levels).some(v => v >= 10)],
+    ['run20', '連', 'Streak master', '20 correct in a row', d => d.bestStreak >= 20],
+    ['perf', '完', 'Flawless', '100% on a 10+ question round', d => d.history.some(h => h.n >= 10 && h.c === h.n)],
+    ['all', '巡', 'Explorer', 'Try all 14 exercises', d => Object.keys(d.stats).length >= 14],
+    ['fast', '速', 'Speed demon', 'Average under 2.5 s over 10+ questions', d => d.history.some(h => h.n >= 10 && h.a < 2.5 && h.c / h.n > .8)]
   ];
   const tot = d => Object.values(d.stats).reduce((a, s) => ({ n: a.n + s.n, c: a.c + s.c, t: a.t + s.t }), { n: 0, c: 0, t: 0 });
   function streak() {
@@ -102,16 +103,16 @@
   function route() { const h = location.hash.slice(1); if (S && !S.over) { if (S.log.length) end(true); else endSilent(); W = null; } show(VIEWS.slice(0, 5).includes(h) ? h : 'home'); }
   addEventListener('hashchange', route);
   function go(v) { if (location.hash.slice(1) === v) show(v); else location.hash = v; }
-  function glow() { const a = $('#nav a.on'), g = $('#navglow'); if (!a) { g.style.width = 0; return; } g.style.left = a.offsetLeft + 'px'; g.style.width = a.offsetWidth + 'px'; }
+  function glow() { }
   addEventListener('resize', glow);
   $('#nav').addEventListener('click', () => sfx('click'));
 
   /* ================= music panel ================= */
   const mp = $('#music');
   function renderMusic() {
-    $('#mPlay').textContent = Snd.playing ? '⏸ Pause' : '▶ Play'; document.body.classList.toggle('music-on', Snd.playing);
+    $('#mPlay').textContent = Snd.playing ? 'Pause' : 'Play'; document.body.classList.toggle('music-on', Snd.playing);
     $('#mTracks').innerHTML = Object.entries(Snd.tracks).map(([k, t]) => `<button class="chip${Snd.track === k ? ' on' : ''}" data-t="${k}">${t.name}</button>`).join('');
-    $('#mVol').value = D.settings.music * 100; $('#sVol').value = D.settings.sfx * 100;
+    $('#csLabel').textContent = Snd.tracks[Snd.track].name; $('#mVol').value = D.settings.music * 100; $('#sVol').value = D.settings.sfx * 100;
   }
   $('#musicBtn').addEventListener('click', () => { mp.hidden = !mp.hidden; $('#musicBtn').setAttribute('aria-expanded', !mp.hidden); renderMusic(); });
   mp.addEventListener('click', e => {
@@ -138,13 +139,13 @@
   const POOLS = [['add', 'mul', 'div'], ['mix', 'sq', 'frac'], ['trick', 'alg'], ['flash', 'cmp'], ['est', 'seq', 'g24']];
   const wkSegs = () => POOLS.map(p => p[dayNum() % p.length]);
   function renderHome() {
-    const h = new Date().getHours(), g = h < 5 ? 'Late-night brain session 🌙' : h < 12 ? 'Good morning ☀️' : h < 18 ? 'Good afternoon 🌤' : 'Good evening 🌆';
+    const h = new Date().getHours(), g = h < 5 ? 'Late-night study session' : h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening';
     $('#greet').textContent = g;
     const rk = rankOf(D.xp), st = streak(), sum = MODES.reduce((a, m) => a + lvl(m.id), 0);
-    $('#heroChips').innerHTML = `<div class="stat">🔥 ${st}<small>day streak</small></div><div class="stat">🏅 ${rk.name}<div class="xpbar"><i style="width:${Math.round(rk.pct * 100)}%"></i></div></div><div class="stat">📶 ${sum}<small>/140 total level</small></div>`;
+    $('#heroChips').innerHTML = `<div class="stat"><b>${st}</b><small>day streak</small></div><div class="stat"><span class="hk">${RANKK[rk.i]}</span><b>${rk.name}</b><div class="xpbar"><i style="width:${Math.round(rk.pct * 100)}%"></i></div></div><div class="stat"><b>${sum}</b><small>/ 140 total level</small></div>`;
     const done = (D.days[today()] || {}).wk;
     const w = $('#wkCard'); w.classList.toggle('done', !!done);
-    w.innerHTML = `<div><h2 style="margin:0">${done ? '✅ Workout complete!' : '⚡ Today\'s workout'}</h2><div class="muted sm">5 exercises × 5 questions · about 5 minutes · tuned to your levels</div><div class="wkSteps">${wkSegs().map(m => `<span>${BY[m].i} ${BY[m].n}</span>`).join('')}</div></div><button class="btn" id="wkGo">${done ? '🔁 Do it again' : '▶ Start'}</button>`;
+    w.innerHTML = `<div><h2 class="wkTitle" style="margin:0">${done ? 'Workout complete' : 'Today\'s workout'}</h2><div class="muted sm">5 exercises × 5 questions · about 5 minutes · tuned to your levels</div><div class="wkSteps">${wkSegs().map(m => `<span>${BY[m].i} ${BY[m].n}</span>`).join('')}</div></div><button class="btn" id="wkGo">${done ? 'Do it again' : 'Start'}</button>`;
     $('#wkGo').onclick = startWorkout;
     $('#modeGrid').innerHTML = CATS.map((c, ci) => `<div class="cat"><h2>${c}</h2></div><div class="grid">${MODES.filter(m => m.c === ci).map(m => {
       const L = lvl(m.id); return `<button class="card mode" data-m="${m.id}"><span class="ico">${m.i}</span><b>${m.n}</b><p>${m.d}</p><div class="pips">${Array.from({ length: 10 }, (_, k) => `<i class="${k < L ? 'f' : ''}"></i>`).join('')}</div><span class="lv">Level ${L}${D.stats[m.id] ? ' · ' + Math.round(D.stats[m.id].c / D.stats[m.id].n * 100) + '% acc' : ' · new'}</span></button>`;
@@ -174,10 +175,10 @@
   }
   function drawSheet() {
     const m = BY[sheetMode], nb = sheetMode === 'nback', st = D.stats[sheetMode];
-    $('#sheetBody').innerHTML = `<h2><span class="ico" style="font-size:2rem">${m.i}</span>${m.n}</h2><p class="muted">${m.d}</p><p class="sm"><b>🔬 Why it helps:</b> ${m.s}</p>
+    $('#sheetBody').innerHTML = `<h2><span class="ico">${m.i}</span>${m.n}</h2><p class="muted">${m.d}</p><p class="sm"><b>Why it helps:</b> ${m.s}</p>
       <div class="sec"><b>Start level</b><div class="stepper"><button data-l="-1" aria-label="Easier">−</button><b style="font-size:1.6rem;min-width:2ch;text-align:center">${sheetLvl}</b><button data-l="1" aria-label="Harder">+</button><span class="muted sm">${D.settings.adapt ? 'Adapts as you play' : 'Fixed level'}${st ? ' · your best: ' + st.best + ' pts' : ''}</span></div></div>
       ${nb ? '<p class="muted sm">Press <b>Match</b> when the value equals the one N trials ago. 1-back → 3-back as levels rise.</p>' : `<div class="sec"><b>Format</b><div class="fmts">${FORMATS.map(f => `<button class="fmt${f.id === sheetFmt ? ' on' : ''}" data-f="${f.id}"><b>${f.n}</b><small>${f.d}</small></button>`).join('')}</div></div>`}
-      <div class="row" style="margin-top:14px"><button class="btn big" id="shGo" style="flex:1">▶ Start</button><button class="btn ghost big" data-x>Cancel</button></div>`;
+      <div class="row" style="margin-top:14px"><button class="btn big" id="shGo" style="flex:1">Start</button><button class="btn ghost big" data-x>Cancel</button></div>`;
   }
   $('#sheet').addEventListener('click', e => {
     if (e.target.id === 'sheet' || e.target.closest('[data-x]')) { $('#sheet').hidden = true; return; }
@@ -198,25 +199,25 @@
       perQ: f === 'classic' || f === 'workout' ? st.perQ : 0, ups: 0, cfg: o };
     if (!D.settings.adapt) S.fixed = true;
     show('play'); history.replaceState(null, '', location.pathname + location.search);
-    $('#pTitle').textContent = BY[o.mode].i + ' ' + BY[o.mode].n + (f === 'workout' ? ` · ${W.idx + 1}/5` : '');
-    S.iv = setInterval(tick, 100);
+    $('#pTitle').textContent = BY[o.mode].n + (f === 'workout' ? ` · ${W.idx + 1}/5` : '');
+    S.iv = setInterval(tick, 100); $('#tbar').classList.remove('nb');
     if (o.mode === 'nback') return nbStart();
     nextQ();
   }
-  function setBar(p, low) { const b = $('#tfill'); b.style.transform = `scaleX(${clamp(p, 0, 1)})`; b.classList.toggle('low', !!low); }
+  function setBar(p, low) { const b = $('#tfill'); b.style.transform = `scaleX(${clamp(p, 0, 1)})`; $('#tbar').style.setProperty('--p', clamp(p, 0, 1)); b.classList.toggle('low', !!low); }
   function hud() {
-    $('#pScore').textContent = S.score; $('#pLives').textContent = S.fmt === 'survival' ? '❤️'.repeat(Math.max(0, S.lives)) : '';
-    $('#pStreak').textContent = S.streak >= 3 ? '🔥' + S.streak : '';
+    $('#pScore').textContent = S.score; $('#pLives').textContent = S.fmt === 'survival' ? '●'.repeat(Math.max(0, S.lives)) : '';
+    $('#pStreak').textContent = S.streak >= 3 ? '連 ' + S.streak : '';
     if (!S.total) $('#pProg').textContent = (S.mode === 'nback' ? 'Trial ' : 'Question ') + (S.i + 1) + (S.count !== Infinity ? ' / ' + S.count : '') + ' · Lv ' + S.level;
   }
   function tick() {
     if (!S || S.over || view !== 'play') return;
     const now = performance.now();
-    if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `⏱ ${Math.max(0, Math.ceil(rem))}s · Lv ${S.level}`; if (rem <= 0) return end(); }
+    if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `${Math.max(0, Math.ceil(rem))}s · Lv ${S.level}`; if (rem <= 0) return end(); }
     else if (S.inputting && !S.locked && S.qLimit) {
       const rem = S.qLimit - (now - S.qStart) / 1000; setBar(rem / S.qLimit, rem < S.qLimit * .3);
       if (rem < 3 && Math.ceil(rem) !== S.lastTick) { S.lastTick = Math.ceil(rem); sfx('tick'); }
-      if (rem <= 0) resolve(false, '⏱ time up');
+      if (rem <= 0) resolve(false, 'time up');
     } else if (!S.qLimit && S.mode !== 'nback' && S.count !== Infinity) setBar(1 - S.i / S.count, false);
   }
   function nextQ() {
@@ -229,7 +230,7 @@
     S.qLimit = S.fmt === 'survival' ? Math.max(5, Math.round(q.par * 2)) : S.perQ;
     hud(); setBar(1, false);
     const tipOn = q.tip && S.mode === 'trick';
-    $('#pArea').innerHTML = `<div class="card qcard" id="qc">${q.review ? '<span class="tag">↻ review of a past mistake</span>' : ''}${tipOn ? `<div class="tip">💡 ${q.tip}</div>` : ''}<div class="prompt${q.long ? ' long' : ''}" id="qp">${q.prompt}</div>${q.sub ? `<div class="sub">${q.sub}</div>` : ''}<div id="qx"></div></div><div id="inp"></div>`;
+    $('#pArea').innerHTML = `<div class="card qcard" id="qc">${q.review ? '<span class="tag">review of a past mistake</span>' : ''}${tipOn ? `<div class="tip">${q.tip}</div>` : ''}<div class="prompt${q.long ? ' long' : ''}" id="qp">${q.prompt}</div>${q.sub ? `<div class="sub">${q.sub}</div>` : ''}<div id="qx"></div></div><div id="inp"></div>`;
     if (q.flash) runFlash(); else showInput();
   }
   function runFlash() {
@@ -306,12 +307,12 @@
     /* adaptive level */
     S.recent.push({ ok, t, par: q.par });
     if (D.settings.adapt && !q.review) adapt();
-    const qc = $('#qc'); qc.classList.add(ok ? 'ok' : 'bad');
+    const qc = $('#qc'); qc.classList.add(ok ? 'ok' : 'bad'); qc.insertAdjacentHTML('beforeend', `<div class="hanko slam${ok ? ' ok' : ''}">${ok ? '正' : '惜'}</div>`);
     if (q.kind === 'choice') $$('#inp .choices button').forEach(b => { if (b.dataset.c === q.answer) b.classList.add('right'); else if (b.dataset.c === you) b.classList.add('wrong'); });
     if (ok) { sfx('ok'); buzz(12); $('#qx').innerHTML = `<span class="tag">+${pts}</span>`; }
     else {
       sfx('bad'); buzz([40, 30, 40]);
-      $('#qx').innerHTML = `<div class="reveal">${you === '⏱ time up' ? '⏱ Time up · ' : ''}Answer: ${ansText(q)}${q.explain ? `<small>${q.explain}</small>` : ''}</div>`;
+      $('#qx').innerHTML = `<div class="reveal">${you === 'time up' ? 'Time up · ' : ''}Answer: ${ansText(q)}${q.explain ? `<small>${q.explain}</small>` : ''}</div>`;
     }
     hud();
     if (ok) later(cont, q.kind === 'choice' ? 450 : 380);
@@ -323,19 +324,19 @@
     const w = S.fmt === 'survival' ? 4 : 5; if (S.recent.length < w) return;
     const last = S.recent.slice(-w), c = last.filter(x => x.ok).length, par = last.reduce((a, x) => a + x.par, 0) / w, med = median(last.map(x => x.t));
     const up = S.fmt === 'survival' ? c === w : (c >= w - 1 && med <= par * 1.1) || (c === w && med <= par * 1.7);
-    if (up && S.level < 10) { S.level++; S.ups++; S.recent = []; sfx('up'); toast(`⬆️ Level up! Now level ${S.level}`); }
-    else if (!up && c <= Math.floor(w * .4) && S.level > 1 && S.fmt !== 'survival') { S.level--; S.recent = []; sfx('down'); toast(`⬇️ Easing to level ${S.level}`); }
+    if (up && S.level < 10) { S.level++; S.ups++; S.recent = []; sfx('up'); toast(`▲ Level up! Now level ${S.level}`); }
+    else if (!up && c <= Math.floor(w * .4) && S.level > 1 && S.fmt !== 'survival') { S.level--; S.recent = []; sfx('down'); toast(`▽ Easing to level ${S.level}`); }
   }
 
   /* ---- N-back runner ---- */
-  function nbStart() { S.dots = []; S.nb = MM.nbackStream(S.level); S.count = S.nb.trials.length; S.i = 0; nbTrial(); }
+  function nbStart() { $('#tbar').classList.add('nb'); S.dots = []; S.nb = MM.nbackStream(S.level); S.count = S.nb.trials.length; S.i = 0; nbTrial(); }
   function nbTrial() {
     if (S.i >= S.count) return end();
     const t = S.nb.trials[S.i], warm = S.i < S.nb.n; S.nbAns = null; S.locked = false; S.inputting = false; S.cur = t;
-    $('#pProg').textContent = `${S.nb.n}-back · Trial ${S.i + 1}/${S.count}`; $('#pScore').textContent = S.score; $('#pStreak').textContent = S.streak >= 3 ? '🔥' + S.streak : '';
+    $('#pProg').textContent = `${S.nb.n}-back · Trial ${S.i + 1}/${S.count}`; $('#pScore').textContent = S.score; $('#pStreak').textContent = S.streak >= 3 ? '連 ' + S.streak : '';
     const dots = S.nb.trials.map((_, k) => `<i class="${k < S.i ? (S.dots[k] || '') : ''}"></i>`).join('');
     $('#pArea').innerHTML = `<div class="card qcard" id="qc"><span class="tag">${S.nb.n}-back</span><div class="prompt" id="qp">${t.expr}</div><div class="sub">${warm ? `Remember this result — responses start after ${S.nb.n} trial${S.nb.n > 1 ? 's' : ''}` : `Is the result the same as ${S.nb.n} trial${S.nb.n > 1 ? 's' : ''} ago?`}</div><div id="qx"></div></div>
-      <div id="inp">${warm ? '' : '<div class="choices nbtn"><button data-nb="1">✅ Match</button><button data-nb="0">❌ No match</button></div>'}</div><div class="dots" id="dots">${dots}</div>`;
+      <div id="inp">${warm ? '' : '<div class="choices nbtn"><button data-nb="1">Match</button><button data-nb="0">No match</button></div>'}</div><div class="dots" id="dots">${dots}</div>`;
     S.qStart = performance.now(); S.inputting = !warm; setBar(1, false); sfx('flash');
     const tb = $('#tfill'); tb.style.transition = 'none'; tb.style.transform = 'scaleX(1)'; void tb.offsetWidth; tb.style.transition = `transform ${S.nb.ms}ms linear`; tb.style.transform = 'scaleX(0)';
     later(() => nbEnd(warm), S.nb.ms);
@@ -407,18 +408,19 @@
   function renderResult(r) {
     const m = BY[r.mode], pct = Math.round(r.acc * 100), wkMode = !!W;
     const last = wkMode && W.idx >= W.segs.length - 1;
-    let title = pct === 100 ? 'Flawless! 🌟' : pct >= 85 ? 'Excellent! 🎉' : pct >= 65 ? 'Nice work 👏' : pct >= 40 ? 'Keep going 💪' : 'Every miss is training 🌱';
-    if (last) { const d = D.days[today()]; if (!d.wk) { D.xp += 50; d.wk = true; save(); } title = 'Workout complete! 🏆'; }
+    let title = pct === 100 ? 'Flawless' : pct >= 85 ? 'Excellent' : pct >= 65 ? 'Nice work' : pct >= 40 ? 'Keep going' : 'Every miss is practice';
+    const grade = pct === 100 ? '満' : pct >= 85 ? '優' : pct >= 65 ? '良' : pct >= 40 ? '努' : '習';
+    if (last) { const d = D.days[today()]; if (!d.wk) { D.xp += 50; d.wk = true; save(); } title = 'Workout complete'; }
     const mistakes = r.log.filter(x => !x.ok);
-    const lvTxt = r.to > r.from ? `⬆ ${r.from} → ${r.to}` : r.to < r.from ? `⬇ ${r.from} → ${r.to}` : `Lv ${r.to}`;
-    $('#v-result').innerHTML = `<div class="card resHero"><div class="rico">${m.i}</div><h1 style="font-size:2rem">${title}</h1><p class="muted">${m.n}${wkMode ? ` · exercise ${W.idx + 1} of ${W.segs.length}` : ''}${r.rankUp ? `<br><b>🏅 New rank: ${r.rankUp}!</b>` : ''}</p>
+    const lvTxt = r.to > r.from ? `▲ ${r.from} → ${r.to}` : r.to < r.from ? `▼ ${r.from} → ${r.to}` : `Lv ${r.to}`;
+    $('#v-result').innerHTML = `<div class="card resHero"><div class="hanko big slam">${grade}</div><h1 style="font-size:2rem">${title}</h1><p class="muted">${m.n}${wkMode ? ` · exercise ${W.idx + 1} of ${W.segs.length}` : ''}${r.rankUp ? `<br><b>New rank: ${r.rankUp}</b>` : ''}</p>
       <div class="tiles"><div class="card tile"><b>${r.score}</b><small>score</small></div><div class="card tile"><b>${pct}%</b><small>${r.c}/${r.n} correct</small></div><div class="card tile"><b>${r.avg.toFixed(1)}s</b><small>avg time</small></div><div class="card tile"><b>${r.best}</b><small>best streak</small></div><div class="card tile"><b>${lvTxt}</b><small>level</small></div></div>
       ${r.newBadges.map(b => `<p class="pill">${b[1]} Badge unlocked: ${b[2]}</p>`).join(' ')}
-      ${last ? `<p class="lead" style="margin:8px auto">All 5 exercises done — total ${W.res.reduce((a, x) => a + x.score, 0) + 50} points (+50 bonus). See you tomorrow! 🔥 ${streak()}-day streak.</p>` : ''}
+      ${last ? `<p class="lead" style="margin:8px auto">All 5 exercises done — total ${W.res.reduce((a, x) => a + x.score, 0) + 50} points (+50 bonus). See you tomorrow! ${streak()}-day streak.</p>` : ''}
       <div class="row" style="justify-content:center;margin-top:10px">
-        ${wkMode && !last ? `<button class="btn big" id="rNext">Next: ${BY[W.segs[W.idx + 1]].i} ${BY[W.segs[W.idx + 1]].n} ▶</button>` : `<button class="btn big" id="rAgain">🔁 Play again</button>`}
-        <button class="btn ghost big" id="rHome">🏠 Home</button></div></div>
-      ${mistakes.length ? `<div class="card sec"><h3>🔎 Review your mistakes</h3><div class="tblw"><table><tr><th>Question</th><th>You</th><th>Answer</th></tr>${mistakes.map(x => `<tr><td>${x.p}</td><td style="color:var(--bad)">${x.you}</td><td style="color:var(--ok);font-weight:700">${x.ans}</td></tr>`).join('')}</table></div><p class="muted sm">These will come back as spaced "review" questions so they stick.</p></div>` : ''}`;
+        ${wkMode && !last ? `<button class="btn big" id="rNext">Next: ${BY[W.segs[W.idx + 1]].n} →</button>` : `<button class="btn big" id="rAgain">Play again</button>`}
+        <button class="btn ghost big" id="rHome">Home</button></div></div>
+      ${mistakes.length ? `<div class="card sec"><h3>Review your mistakes</h3><div class="tblw"><table><tr><th>Question</th><th>You</th><th>Answer</th></tr>${mistakes.map(x => `<tr><td>${x.p}</td><td style="color:var(--bad)">${x.you}</td><td style="color:var(--ok);font-weight:700">${x.ans}</td></tr>`).join('')}</table></div><p class="muted sm">These will come back as spaced "review" questions so they stick.</p></div>` : ''}`;
     show('result'); sfx(pct >= 65 ? 'win' : 'click'); if (pct >= 85 || last) BG.confetti(last ? 140 : 80);
     $('#rHome').onclick = () => { W = null; go('home'); };
     const nx = $('#rNext'); if (nx) nx.onclick = () => { W.idx++; const m2 = W.segs[W.idx]; begin({ mode: m2, fmt: 'workout', level: lvl(m2), wk: true }); };
@@ -433,31 +435,31 @@
     const rows = MODES.map(m => { const s = D.stats[m.id]; return { m, s, L: lvl(m.id), acc: s ? s.c / s.n : null }; });
     const weak = rows.filter(r => r.s && r.s.n >= 10).sort((a, b) => a.acc - b.acc)[0];
     el.innerHTML = `<h2>Your progress</h2>
-    <div class="tiles"><div class="card tile"><b>${rk.name}</b><small>${D.xp} XP${rk.next ? ' · next at ' + rk.next[0] : ''}</small></div><div class="card tile"><b>🔥 ${streak()}</b><small>day streak</small></div><div class="card tile"><b>${T.n}</b><small>questions</small></div><div class="card tile"><b>${T.n ? Math.round(T.c / T.n * 100) : 0}%</b><small>accuracy</small></div><div class="card tile"><b>${T.n ? (T.t / T.n).toFixed(1) : 0}s</b><small>avg / question</small></div></div>
-    ${weak && weak.acc < .85 ? `<div class="callout">💡 <b>Focus suggestion:</b> ${weak.m.i} ${weak.m.n} is your weakest area (${Math.round(weak.acc * 100)}% accuracy). A short Zen round there will pay off most.</div>` : ''}
+    <div class="tiles"><div class="card tile"><b>${rk.name}</b><small>${D.xp} XP${rk.next ? ' · next at ' + rk.next[0] : ''}</small></div><div class="card tile"><b>${streak()}</b><small>day streak</small></div><div class="card tile"><b>${T.n}</b><small>questions</small></div><div class="card tile"><b>${T.n ? Math.round(T.c / T.n * 100) : 0}%</b><small>accuracy</small></div><div class="card tile"><b>${T.n ? (T.t / T.n).toFixed(1) : 0}s</b><small>avg / question</small></div></div>
+    ${weak && weak.acc < .85 ? `<div class="callout"><b>Focus suggestion:</b> ${weak.m.i} ${weak.m.n} is your weakest area (${Math.round(weak.acc * 100)}% accuracy). A short Zen round there will pay off most.</div>` : ''}
     <div class="card sec"><h3>Last 14 days</h3><div class="bars">${days.map(d => `<div title="${d.k}: ${d.n} questions"><i style="height:${d.n / mx * 100}%"></i>${d.d}</div>`).join('')}</div></div>
     <div class="card sec"><h3>Exercises</h3><div class="tblw"><table><tr><th>Exercise</th><th>Level</th><th>Accuracy</th><th>Avg</th><th>Best</th></tr>${rows.map(r => `<tr><td>${r.m.i} ${r.m.n}</td><td><div class="pips" style="min-width:90px">${Array.from({ length: 10 }, (_, k) => `<i class="${k < r.L ? 'f' : ''}"></i>`).join('')}</div></td><td>${r.s ? Math.round(r.acc * 100) + '%' : '–'}</td><td>${r.s ? (r.s.t / r.s.n).toFixed(1) + 's' : '–'}</td><td>${r.s ? r.s.best : '–'}</td></tr>`).join('')}</table></div></div>
-    <div class="card sec"><h3>🏅 Badges (${Object.keys(D.badges).length}/${BADGES.length})</h3><div class="badges">${BADGES.map(b => `<div class="badge${D.badges[b[0]] ? '' : ' lock'}"><span>${b[1]}</span><div><b>${b[2]}</b><br><small class="muted">${b[3]}</small></div></div>`).join('')}</div></div>`;
+    <div class="card sec"><h3>Badges (${Object.keys(D.badges).length}/${BADGES.length})</h3><div class="badges">${BADGES.map(b => `<div class="badge${D.badges[b[0]] ? '' : ' lock'}"><span>${b[1]}</span><div><b>${b[2]}</b><br><small class="muted">${b[3]}</small></div></div>`).join('')}</div></div>`;
   }
 
   /* ================= learn ================= */
   const SCI = [
-    ['🔁', 'Retrieval practice', 's', 'Actively recalling answers strengthens memory far more than re-reading. Every question here is a retrieval attempt; mistakes are re-asked later as "review" questions.', 'Roediger & Karpicke (2006), Psychological Science'],
-    ['📅', 'Spaced repetition', 's', 'Practising little and often beats cramming. The daily workout and streaks nudge you toward short daily sessions, and missed items return after a delay.', 'Cepeda et al. (2006), Psychological Bulletin'],
-    ['📈', 'Adaptive difficulty', 's', 'Learning is fastest at the edge of your ability (the "zone of proximal development", deliberate practice). Levels rise when you are accurate and fast, and ease when you struggle.', 'Ericsson et al. (1993); Vygotsky'],
-    ['🔢', 'Number sense (ANS)', 'm', 'Comparing and estimating quantities trains the "approximate number system". Early studies linked ANS training to better arithmetic; replication is mixed, but estimation is a useful skill in itself.', 'Halberda et al. (2008), Nature; Park & Brannon (2013), Psych. Science'],
-    ['🧮', 'Abacus / anzan mental calculation', 'm', 'Experts visualise a soroban and calculate with it. Flash Total borrows the running-sum idea. It improves calculation and visuospatial working memory in trained users.', 'Hanakawa et al. (2003), NeuroImage'],
-    ['🧠', 'Working memory & n-back', 'x', 'N-back loads working-memory updating. Early work suggested IQ gains; later meta-analyses find gains mostly on the trained tasks, with little evidence of broad "far transfer". We include it as a challenging mental workout, not a promise.', 'Jaeggi et al. (2008), PNAS; Melby-Lervåg et al. (2016), Perspectives on Psych. Science'],
-    ['🪄', 'Strategies beat brute force', 's', 'Learning named shortcuts (×11, near-100, difference of squares) via worked examples reduces cognitive load and makes calculation faster and more flexible.', 'Sweller — Cognitive Load Theory'],
-    ['🧩', 'Fluid reasoning', 'm', 'Pattern, algebra and target puzzles exercise rule-finding and flexible search, the same skills measured by many reasoning tests. Gains are domain-specific, but strong reasoning habits transfer to maths problem solving.', 'Cattell (1963) fluid intelligence']
+    ['壱', 'Retrieval practice', 's', 'Actively recalling answers strengthens memory far more than re-reading. Every question here is a retrieval attempt; mistakes are re-asked later as "review" questions.', 'Roediger & Karpicke (2006), Psychological Science'],
+    ['弐', 'Spaced repetition', 's', 'Practising little and often beats cramming. The daily workout and streaks nudge you toward short daily sessions, and missed items return after a delay.', 'Cepeda et al. (2006), Psychological Bulletin'],
+    ['参', 'Adaptive difficulty', 's', 'Learning is fastest at the edge of your ability (the "zone of proximal development", deliberate practice). Levels rise when you are accurate and fast, and ease when you struggle.', 'Ericsson et al. (1993); Vygotsky'],
+    ['四', 'Number sense (ANS)', 'm', 'Comparing and estimating quantities trains the "approximate number system". Early studies linked ANS training to better arithmetic; replication is mixed, but estimation is a useful skill in itself.', 'Halberda et al. (2008), Nature; Park & Brannon (2013), Psych. Science'],
+    ['五', 'Abacus / anzan mental calculation', 'm', 'Experts visualise a soroban and calculate with it. Flash Total borrows the running-sum idea. It improves calculation and visuospatial working memory in trained users.', 'Hanakawa et al. (2003), NeuroImage'],
+    ['六', 'Working memory & n-back', 'x', 'N-back loads working-memory updating. Early work suggested IQ gains; later meta-analyses find gains mostly on the trained tasks, with little evidence of broad "far transfer". We include it as a challenging mental workout, not a promise.', 'Jaeggi et al. (2008), PNAS; Melby-Lervåg et al. (2016), Perspectives on Psych. Science'],
+    ['七', 'Strategies beat brute force', 's', 'Learning named shortcuts (×11, near-100, difference of squares) via worked examples reduces cognitive load and makes calculation faster and more flexible.', 'Sweller — Cognitive Load Theory'],
+    ['八', 'Fluid reasoning', 'm', 'Pattern, algebra and target puzzles exercise rule-finding and flexible search, the same skills measured by many reasoning tests. Gains are domain-specific, but strong reasoning habits transfer to maths problem solving.', 'Cattell (1963) fluid intelligence']
   ];
   function renderLearn() {
     const ev = { s: ['Strong evidence', 's'], m: ['Moderate / mixed', 'm'], x: ['Debated transfer', 'm'] };
     $('#v-learn').innerHTML = `<h2>The science behind the training</h2>
     <div class="callout"><b>Honest note:</b> no game has been proven to raise IQ itself. What the evidence <i>does</i> support is faster, more accurate calculation, stronger number sense and better strategy use, plus real benefits of practising a little every day. Sleep, exercise and varied learning also matter for brain health.</div>
-    <div class="sci sec">${SCI.map(s => `<div class="card"><h3>${s[0]} ${s[1]} <span class="ev ${ev[s[2]][1]}">${ev[s[2]][0]}</span></h3><p style="margin:0 0 8px">${s[3]}</p><small class="muted">${s[4]}</small></div>`).join('')}</div>
-    <div class="card sec"><h3>📋 Suggested routine</h3><ul><li><b>10–15 minutes daily</b> beats one long weekly session. Do the Daily Workout first.</li><li>Stay around <b>80–90% accuracy</b>: if it feels easy, let the level rise; if frustrating, use Zen mode.</li><li>Do 1 round of <b>Trick Trainer</b> 3× a week, and re-do your <b>mistake reviews</b>.</li><li>Use <b>Sprint</b> to build speed and <b>Survival</b> to build focus under pressure.</li></ul></div>
-    <div class="card sec"><h3>🪄 Trick library</h3><div class="tblw"><table><tr><th>Trick</th><th>How it works</th></tr>${MM.TRICKS.map(t => `<tr><td><b>${t.name}</b><br><small class="muted">unlocks at level ${t.min}</small></td><td>${t.tip}</td></tr>`).join('')}</table></div></div>
+    <div class="sci sec">${SCI.map(s => `<div class="card"><h3><span class="num">${s[0]}</span>${s[1]} <span class="ev ${ev[s[2]][1]}">${ev[s[2]][0]}</span></h3><p style="margin:0 0 8px">${s[3]}</p><small class="muted">${s[4]}</small></div>`).join('')}</div>
+    <div class="card sec"><h3>Suggested routine</h3><ul><li><b>10–15 minutes daily</b> beats one long weekly session. Do the Daily Workout first.</li><li>Stay around <b>80–90% accuracy</b>: if it feels easy, let the level rise; if frustrating, use Zen mode.</li><li>Do 1 round of <b>Trick Trainer</b> 3× a week, and re-do your <b>mistake reviews</b>.</li><li>Use <b>Sprint</b> to build speed and <b>Survival</b> to build focus under pressure.</li></ul></div>
+    <div class="card sec"><h3>Trick library</h3><div class="tblw"><table><tr><th>Trick</th><th>How it works</th></tr>${MM.TRICKS.map(t => `<tr><td><b>${t.name}</b><br><small class="muted">unlocks at level ${t.min}</small></td><td>${t.tip}</td></tr>`).join('')}</table></div></div>
     <p class="muted sm">Inspired by public projects such as Khan Academy-style mastery learning, the "24 game", Peak/Lumosity-style cognitive games and open-source mental-math trainers; all code and sounds here are original.</p>`;
   }
 
@@ -475,44 +477,44 @@
       ${sw('autoSubmit', 'Auto-submit answers', 'Submit as soon as you type enough digits (faster)')}
       ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
       ${sw('haptic', 'Vibration', 'Haptic feedback on phones')}
-      <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', '☀️ Day'], ['dark', '🌙 Night']])}</div></div>
-    <div class="card sec"><h3>⌨️ Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Type with your laptop or phone keyboard · Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign & decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Enter</b> to continue after a mistake</p></div>
-    <div class="card sec"><h3>💾 Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">⬇ Export</button><button class="btn ghost small" id="imp">⬆ Import</button><button class="btn ghost small" id="rst" style="color:var(--bad)">🗑 Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
+      <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}</div></div>
+    <div class="card sec"><h3>Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Type with your laptop or phone keyboard · Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign & decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Enter</b> to continue after a mistake</p></div>
+    <div class="card sec"><h3>Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">Export</button><button class="btn ghost small" id="imp">Import</button><button class="btn ghost small" id="rst" style="color:var(--bad)">Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
     $('#v-settings').onchange = e => {
       const k = e.target.dataset.s; if (!k) return; const el = e.target; s[k] = el.type === 'checkbox' ? el.checked : (isNaN(el.value) ? el.value : +el.value);
       if (k === 'theme') document.startViewTransition ? document.startViewTransition(applyTheme) : applyTheme(); if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
     };
     $('#exp').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(D)], { type: 'application/json' })); a.download = 'mental-maths-backup.json'; a.click(); };
     $('#imp').onclick = () => $('#impF').click();
-    $('#impF').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.settings || !o.levels) throw 0; D = Object.assign(DEF(), o); save(); applyTheme(); toast('✅ Progress imported'); renderSettings(); } catch (x) { toast('❌ Not a valid backup file'); } }); };
+    $('#impF').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => { try { const o = JSON.parse(t); if (!o.settings || !o.levels) throw 0; D = Object.assign(DEF(), o); save(); applyTheme(); toast('Progress imported'); renderSettings(); } catch (x) { toast('Not a valid backup file'); } }); };
     $('#rst').onclick = () => { if (confirm('Delete ALL progress on this device? This cannot be undone.')) { D = DEF(); save(); applyTheme(); toast('Progress reset'); renderSettings(); } };
   }
 
   /* ================= explore ================= */
   const FEAT = [
-    ['🏋️', 'Daily workout', 'Tools', 'A rotating 5-exercise, 5-minute routine built for habit.', startWorkout],
-    ['🎲', 'Surprise me', 'Tools', 'Launch a random exercise at your current level.', () => openSheet(MODES[Math.floor(Math.random() * MODES.length)].id)],
-    ['📈', 'Adaptive difficulty', 'Progress', 'Levels 1–10 rise with accuracy + speed and ease when you struggle.', () => go('learn')],
-    ['↻', 'Smart mistake review', 'Progress', 'Wrong answers return later as spaced-repetition review questions.', () => go('learn')],
-    ['⏱', 'Timers & formats', 'Tools', 'Per-question countdown, Sprint, Survival (3 lives) and Zen modes.', () => go('settings')],
-    ['🔥', 'Streaks & ranks', 'Progress', 'Eight ranks from Rookie to Human Calculator, plus daily streaks.', () => go('stats')],
-    ['🏅', '12 badges', 'Progress', 'Unlock achievements — from "First steps" to "Max level".', () => go('stats')],
-    ['📊', 'Progress dashboard', 'Progress', '14-day activity chart, per-exercise accuracy and focus suggestions.', () => go('stats')],
-    ['🎵', 'Music studio', 'Atmosphere', 'Three generative tracks (calm, lo-fi, energy) with a live visualiser.', () => { mp.hidden = false; renderMusic(); }],
-    ['🌗', 'Day / night mode', 'Atmosphere', 'A circular-reveal theme switch that follows your device by default.', () => $('#themeBtn').click()],
-    ['✨', 'Living background', 'Atmosphere', 'Floating symbols dodge your cursor; tap empty space to spawn more. Stars at night.', () => toast('✨ Tap or move over the background!')],
-    ['🎉', 'Celebrations', 'Atmosphere', 'Confetti and jingles when you ace a round.', () => { BG.confetti(120); sfx('win'); }],
-    ['🔊', 'Sound effects', 'Atmosphere', 'Synthesised chimes, buzzes, ticks and level-up fanfares.', () => { sfx('up'); }],
-    ['🪄', 'Trick library', 'Tools', '11 mental shortcuts with worked examples.', () => go('learn')],
-    ['⌨️', 'Keyboard & touch', 'Tools', 'Full keyboard shortcuts on desktop, big on-screen keypad on phones.', () => go('settings')],
-    ['📲', 'Install & offline', 'Tools', 'Add to home screen and train without internet (PWA).', () => toast('📲 Use your browser menu → Install / Add to Home screen')],
-    ['💾', 'Backup progress', 'Tools', 'Export / import your data as a JSON file.', () => go('settings')]
+    ['稽', 'Daily workout', 'Tools', 'A rotating 5-exercise, 5-minute routine built for habit.', startWorkout],
+    ['的', 'Surprise me', 'Tools', 'Launch a random exercise at your current level.', () => openSheet(MODES[Math.floor(Math.random() * MODES.length)].id)],
+    ['昇', 'Adaptive difficulty', 'Progress', 'Levels 1–10 rise with accuracy + speed and ease when you struggle.', () => go('learn')],
+    ['習', 'Smart mistake review', 'Progress', 'Wrong answers return later as spaced-repetition review questions.', () => go('learn')],
+    ['速', 'Timers & formats', 'Tools', 'Per-question countdown, Sprint, Survival (3 lives) and Zen modes.', () => go('settings')],
+    ['連', 'Streaks & ranks', 'Progress', 'Eight ranks from Rookie to Human Calculator, plus daily streaks.', () => go('stats')],
+    ['印', '12 badges', 'Progress', 'Unlock achievements — from "First steps" to "Max level".', () => go('stats')],
+    ['進', 'Progress dashboard', 'Progress', '14-day activity chart, per-exercise accuracy and focus suggestions.', () => go('stats')],
+    ['音', 'Music studio', 'Atmosphere', 'A cassette player with three tracks in Japanese scales, generated live.', () => { mp.hidden = false; renderMusic(); }],
+    ['昼', 'Day / night mode', 'Atmosphere', 'A circular-reveal theme switch that follows your device by default.', () => $('#themeBtn').click()],
+    ['桜', 'Living background', 'Atmosphere', 'Sakura petals by day, fireflies by night. Tap anywhere for an ink splash.', () => toast('Tap anywhere on the page')],
+    ['祝', 'Celebrations', 'Atmosphere', 'A shower of petals and gold flecks when you ace a round.', () => { BG.confetti(120); sfx('win'); }],
+    ['響', 'Sound effects', 'Atmosphere', 'Synthesised chimes, buzzes, ticks and level-up fanfares.', () => { sfx('up'); }],
+    ['術', 'Trick library', 'Tools', '11 mental shortcuts with worked examples.', () => go('learn')],
+    ['字', 'Keyboard & touch', 'Tools', 'Full keyboard shortcuts on desktop, big on-screen keypad on phones.', () => go('settings')],
+    ['帳', 'Install & offline', 'Tools', 'Add to home screen and train without internet (PWA).', () => toast('Use your browser menu: Install / Add to Home screen')],
+    ['保', 'Backup progress', 'Tools', 'Export / import your data as a JSON file.', () => go('settings')]
   ];
   let exCat = 'All';
   function renderExplore() {
     const items = MODES.map(m => [m.i, m.n, 'Exercises', m.d, () => openSheet(m.id)]).concat(FEAT), cats = ['All', 'Exercises', 'Progress', 'Atmosphere', 'Tools'];
     $('#exFilters').innerHTML = cats.map(c => `<button class="chip${c === exCat ? ' on' : ''}" data-c="${c}">${c}</button>`).join('');
-    $('#exGrid').innerHTML = items.map((it, i) => `<button class="card ex" data-i="${i}" data-cat="${it[2]}" data-q="${(it[1] + ' ' + it[3]).toLowerCase()}"><span class="tag">${it[2]}</span><span class="big">${it[0]}</span><b>${it[1]}</b><p>${it[3]}</p><span class="go">${it[2] === 'Exercises' ? 'Play ▶' : 'Try it →'}</span></button>`).join('');
+    $('#exGrid').innerHTML = items.map((it, i) => `<button class="card ex" data-i="${i}" data-cat="${it[2]}" data-q="${(it[1] + ' ' + it[3]).toLowerCase()}"><span class="tag">${it[2]}</span><span class="big">${it[0]}</span><b>${it[1]}</b><p>${it[3]}</p><span class="go">${it[2] === 'Exercises' ? 'Play →' : 'Try it →'}</span></button>`).join('');
     renderExplore.items = items; filterEx();
   }
   function filterEx() { const q = $('#exSearch').value.trim().toLowerCase(); $$('#exGrid .ex').forEach(e => e.classList.toggle('hide', (exCat !== 'All' && e.dataset.cat !== exCat) || (q && !e.dataset.q.includes(q)))); }

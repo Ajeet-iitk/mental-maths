@@ -3,9 +3,9 @@
   'use strict';
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const TRACKS = {
-    calm:  { name: '🌿 Calm Focus',   bpm: 62,  root: 60, wave: 'sine',     prog: [[0, 4, 7, 11], [-3, 0, 4, 7], [-7, -3, 0, 4], [-5, -1, 2, 7]], drums: 0, density: .55, lp: 2400 },
-    flow:  { name: '☕ Lo-fi Flow',    bpm: 78,  root: 60, wave: 'triangle', prog: [[2, 5, 9, 12], [-5, -1, 2, 5], [0, 4, 7, 11], [-3, 0, 4, 7]], drums: 1, density: .7,  lp: 1800 },
-    drive: { name: '⚡ Energy Drive',  bpm: 112, root: 57, wave: 'sawtooth', prog: [[0, 3, 7], [-4, 0, 3], [-9, -5, -2], [-7, -3, 0]],           drums: 2, density: .85, lp: 3200 }
+    calm:  { name: 'Shizuka · Calm Focus',  bpm: 60,  root: 57, wave: 'triangle', prog: [[0, 7, 12], [0, 7, 12], [-5, 2, 7], [-5, 2, 7]], scale: [0, 2, 3, 7, 8], drums: 0, density: .5, lp: 2600 },   /* hirajoshi */
+    flow:  { name: 'Kissaten · Lo-fi Flow', bpm: 76,  root: 55, wave: 'triangle', prog: [[0, 7, 12], [5, 12, 17], [0, 7, 12], [-2, 5, 10]], scale: [0, 2, 5, 7, 9], drums: 1, density: .7, lp: 2000 },   /* yo */
+    drive: { name: 'Hayate · Energy Drive', bpm: 108, root: 52, wave: 'square',   prog: [[0, 7, 12], [0, 7, 12], [1, 8, 13], [0, 7, 12]], scale: [0, 1, 5, 7, 8], drums: 2, density: .8, lp: 2800 }    /* in */
   };
   let ctx, master, music, sfx, delay, analyser, filt;
   let playing = false, track = 'calm', step = 0, nextT = 0, timer = 0;
@@ -61,7 +61,7 @@
       if (s === 0) { ch.forEach(n => pad(mtof(T.root + n), t, sd * 8, .07)); note(mtof(T.root + ch[0] - 24), t, sd * 6, 'sine', .22); }
       if (s === 4 && T.drums) note(mtof(T.root + ch[0] - 24), t, sd * 3, 'sine', .16);
       if (Math.random() < T.density && (s % 2 === 0 || T.drums === 2 || Math.random() < .35)) {
-        const n = ch[Math.floor(Math.random() * ch.length)] + (Math.random() < .35 ? 12 : 0) + 12;
+        const pool = T.scale || ch, n = pool[Math.floor(Math.random() * pool.length)] + (Math.random() < .35 ? 12 : 0) + 12;
         note(mtof(T.root + n), t, sd * (T.drums === 2 ? 1.2 : 2.6), T.wave, T.drums === 2 ? .06 : .09, music, true);
       }
       if (T.drums) {
