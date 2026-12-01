@@ -13,7 +13,7 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', sound: true, haptic: true, music: .5, sfx: .7, track: 'calm' },
+    settings: { count: 10, perQ: 0, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'calm' },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
@@ -100,7 +100,7 @@
   const mq = matchMedia('(prefers-color-scheme:dark)');
   function isNight() { const t = D.settings.theme; return t === 'dark' || (t === 'auto' && mq.matches); }
   function applyTheme() {
-    const h = document.documentElement; h.dataset.theme = D.settings.theme; const n = isNight();
+    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain'].forEach(k => { h.dataset[k] = st[k]; }); const n = isNight();
     if (n) h.setAttribute('data-night', ''); else h.removeAttribute('data-night');
     BG.setNight(n); $('meta[name=theme-color]').content = n ? '#0e1523' : '#1c273f';
   }
@@ -610,6 +610,13 @@
   RENDER.learn = renderLearn;
 
   /* ================= settings ================= */
+  const TEX = [
+    ['paper', 'Page paper', 'pprev', 'p', [['washi', 'Washi'], ['rice', 'Rice paper'], ['kraft', 'Kraft'], ['parchment', 'Parchment'], ['linen', 'Linen']]],
+    ['lines', 'Page lines', 'lprev', 'l', [['ruled', 'Ruled'], ['grid', 'Graph'], ['dotted', 'Dotted'], ['blank', 'Blank']]],
+    ['desk', 'Desk surface', 'dprev', 'd', [['waves', 'Waves'], ['hemp', 'Hemp leaf'], ['rings', 'Rings'], ['tatami', 'Tatami'], ['wood', 'Wooden floor'], ['cloth', 'Indigo cloth']]],
+    ['spine', 'Notebook cover', 'cprev', 'c', [['indigo', 'Indigo'], ['matcha', 'Matcha'], ['vermilion', 'Vermilion'], ['charcoal', 'Charcoal']]]
+  ];
+  const texPicker = () => TEX.map(g => `<div class="tgroup"><b>${g[1]}</b><div class="swgrid">${g[4].map(o => `<button class="swt${D.settings[g[0]] === o[0] ? ' on' : ''}" data-tex="${g[0]}" data-v="${o[0]}" aria-pressed="${D.settings[g[0]] === o[0]}"><i class="${g[2]}" data-${g[3]}="${o[0]}"></i>${o[1]}</button>`).join('')}</div></div>`).join('') + `<div class="tgroup"><b>Paper grain</b><div class="swgrid">${[['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['rich', 'Rich']].map(o => `<button class="swt${D.settings.grain === o[0] ? ' on' : ''}" data-tex="grain" data-v="${o[0]}"><i style="background:var(--t-grain),var(--paper);opacity:${{ off: .25, light: .55, normal: .8, rich: 1 }[o[0]]}"></i>${o[1]}</button>`).join('')}</div></div>`;
   function renderSettings() {
     const s = D.settings, sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
     const sw = (k, label, d) => `<div class="fld"><div><b>${label}</b><small>${d}</small></div><label class="sw"><input type="checkbox" data-s="${k}" ${s[k] ? 'checked' : ''}><i></i></label></div>`;
@@ -624,8 +631,10 @@
       ${sw('sound', 'Sound effects', 'Clicks, chimes and level-up jingles')}
       ${sw('haptic', 'Vibration', 'Haptic feedback on phones')}
       <div class="fld"><div><b>Theme</b><small>Day / night, with a smooth transition</small></div>${sel('theme', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}</div></div>
+    <div class="card sec"><h3>Notebook &amp; desk textures</h3><p class="muted sm" style="margin-top:0">Make the notebook yours. Changes apply instantly and are remembered.</p>${texPicker()}</div>
     <div class="card sec"><h3>Keyboard shortcuts</h3><p class="muted sm" style="margin:0">Digits / Backspace / <b>Enter</b> to submit · <b>− .</b> for sign and decimal · <b>1 / 2</b> or <b>← →</b> for Compare · <b>Space / M</b> = Match, <b>N</b> = No match (N-Back) · <b>Space</b> = Tap (Focus Dojo) · <b>Enter</b> to continue after a mistake</p></div>
     <div class="card sec"><h3>Your data</h3><p class="muted sm">Everything is stored only in this browser. Export a backup or move it to another device.</p><div class="row"><button class="btn ghost small" id="exp">Export</button><button class="btn ghost small" id="imp">Import</button><button class="btn ghost small" id="rst" style="color:var(--bad)">Reset all</button><input type="file" id="impF" accept=".json" hidden></div></div>`;
+    $('#v-settings').onclick = e => { const b = e.target.closest('[data-tex]'); if (!b) return; D.settings[b.dataset.tex] = b.dataset.v; applyTheme(); save(); sfx('click'); $$('[data-tex="' + b.dataset.tex + '"]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); };
     $('#v-settings').onchange = e => {
       const k = e.target.dataset.s; if (!k) return; const el = e.target; s[k] = el.type === 'checkbox' ? el.checked : (isNaN(el.value) ? el.value : +el.value);
       if (k === 'theme') document.startViewTransition ? document.startViewTransition(applyTheme) : applyTheme(); if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
