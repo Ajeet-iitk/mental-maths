@@ -28,7 +28,7 @@
   const stageOf = L => (L <= 3 ? 'Shu' : L <= 7 ? 'Ha' : 'Ri');
 
   /* ================= content ================= */
-  const CATS = ['Core calculation', 'Speed tricks & number sense', 'Reasoning & logic', 'Memory, focus & visualisation'];
+  const CATS = ['Core calculation', 'Speed tricks & number sense', 'Reasoning & logic', 'Memory, focus & visualisation', 'Samurai & sumo games'];
   const MODES = [
     { id: 'add', n: 'Add & Subtract', i: '+', c: 0, d: 'Sums and differences growing from 1-digit to 4-digit, multi-term.', s: 'Fluent arithmetic frees working memory for harder problems.', how: 'Work the sum in your head, type the answer. Negative answers appear at higher levels (use the minus key).' },
     { id: 'mul', n: 'Multiply', i: '×', c: 0, d: 'Times tables to 20×20, then 2- and 3-digit products.', s: 'Retrieval practice (the testing effect) cements facts far better than re-reading.', how: 'Recall the product. Beyond the tables, split the number: 47 × 6 = 40×6 + 7×6.' },
@@ -49,8 +49,12 @@
     { id: 'focus', n: 'Focus Dojo', i: '◎', c: 3, d: 'Tap only for numbers that fit the rule. The rule changes.', s: 'Go/No-Go with rule switching trains inhibition and cognitive flexibility.', how: 'Tap (or press Space) only when the number fits the rule shown. When the banner says "Rule change", the old rule no longer applies.' },
     { id: 'sor', n: 'Soroban Visualiser', i: '≡', c: 3, d: 'Read numbers off a soroban, or set them with the beads.', s: 'Soroban visualisation is the core of Japanese mental calculation (anzan).', how: 'Each rod is a digit: the top bead is 5, each bottom bead is 1. Only beads pushed toward the centre bar count. Tap beads to move them.' }
   ];
+  MODES.push(
+    { id: 'katana', n: 'Katana Bamboo Cut', i: 'Kat', c: 4, d: 'Slash only the bamboo that equals the target. Spare the decoys.', s: 'Rapid mental evaluation with inhibition: act on matches and hold back on near-misses, like a swordsman judging a cut.', how: 'Bamboo stalks fly up with a sum on a paper tag. Swipe your blade across the ones that equal the number on the scroll. Cutting a wrong one costs a life. Five hits in a row trigger slow-motion Kiai focus.' },
+    { id: 'sumo', n: 'Sumo Dohyō Duel', i: 'Sum', c: 4, d: 'Out-calculate a wrestler and push him out of the ring. Climb from Jonokuchi to Yokozuna.', s: 'Speed and accuracy under a live opponent. Quick, correct answers build momentum; slow or wrong ones let him push you back.', how: 'Each correct answer drives your wrestler forward and quick ones push harder. Every few seconds the rival pushes back, and a wrong answer lets him in. Push him past the straw rope to win the bout. First to two bouts wins the match, and a win moves you up a rank.' }
+  );
   const BY = Object.fromEntries(MODES.map(m => [m.id, m]));
-  const CUSTOM = new Set(['nback', 'focus', 'karuta']);
+  const CUSTOM = new Set(['nback', 'focus', 'karuta', 'katana']);
   const FORMATS = [
     { id: 'classic', n: 'Classic', d: 'Your round length & timer from Settings' },
     { id: 'sprint', n: 'Sprint', d: 'Beat the clock, as many as you can' },
@@ -71,7 +75,7 @@
     ['l10', 'Lv10', 'Max level', 'Reach level 10 in any exercise', d => Object.values(d.levels).some(v => v >= 10)],
     ['run20', '×20', 'Streak master', '20 correct in a row', d => d.bestStreak >= 20],
     ['perf', '100%', 'Flawless', '100% on a 10+ question round', d => d.history.some(h => h.n >= 10 && h.c === h.n)],
-    ['all', '18', 'Explorer', 'Try all 18 exercises', d => Object.keys(d.stats).length >= 18],
+    ['all', '20', 'Explorer', 'Try all 20 exercises', d => Object.keys(d.stats).length >= 20],
     ['fast', '2s', 'Speed demon', 'Average under 2.5 s over 10+ questions', d => d.history.some(h => h.n >= 10 && h.a < 2.5 && h.c / h.n > .8)],
     ['zen', 'Zen', 'Still water', 'Finish a breathing session in the Dojo', d => d.zenN >= 1],
     ['goal', 'Eyes', 'Daruma complete', 'Reach a weekly Daruma goal', d => d.goalDone >= 1],
@@ -204,7 +208,7 @@
   let sheetMode = null, sheetFmt = 'classic', sheetLvl = 1;
   function openSheet(id) { sheetMode = id; sheetFmt = 'classic'; sheetLvl = lvl(id); drawSheet(); $('#sheet').hidden = false; }
   function drawSheet() {
-    const m = BY[sheetMode], cu = CUSTOM.has(sheetMode), st = D.stats[sheetMode];
+    const m = BY[sheetMode], cu = CUSTOM.has(sheetMode) || sheetMode === 'sumo', st = D.stats[sheetMode];
     $('#sheetBody').innerHTML = `<h2><span class="ico">${m.i}</span>${m.n}</h2><p class="muted">${m.d}</p>
       <div class="howto"><b>How to play</b>${m.how}</div><p class="sm"><b>Why it helps:</b> ${m.s}</p>
       <div class="sec" style="margin:16px 0"><b>Start level</b><div class="stepper"><button data-l="-1" aria-label="Easier">−</button><b class="lvnum">${sheetLvl}</b><button data-l="1" aria-label="Harder">+</button><span class="muted sm">Stage: <b>${stageOf(sheetLvl)}</b> · ${D.settings.adapt ? 'adapts as you play' : 'fixed level'}${st ? ' · best: ' + st.best + ' pts' : ''}</span></div></div>
@@ -254,6 +258,9 @@
     show('play'); history.replaceState(null, '', location.pathname + location.search);
     $('#pTitle').textContent = BY[o.mode].n + (f === 'workout' ? ` · ${W.idx + 1}/5` : '');
     S.iv = setInterval(tick, 100); $('#tbar').classList.toggle('nb', CUSTOM.has(o.mode)); $('#pDots').innerHTML = '';
+    $('#sumoWrap').hidden = true; $('#sumoWrap').innerHTML = ''; document.body.classList.toggle('sumo-on', o.mode === 'sumo');
+    if (o.mode === 'katana') return katanaStart();
+    if (o.mode === 'sumo') { S.count = Infinity; S.perQ = 0; S.total = 0; return sumoStart(); }
     if (o.mode === 'nback') return nbStart();
     if (o.mode === 'focus') return focusStart();
     if (o.mode === 'karuta') return karutaStart();
@@ -268,12 +275,13 @@
     $('#pScore').textContent = S.score; $('#pLives').textContent = S.fmt === 'survival' ? '●'.repeat(Math.max(0, S.lives)) : '';
     $('#pStreak').textContent = S.streak >= 3 ? 'Combo ×' + S.streak : '';
     if (!S.total) $('#pProg').textContent = (S.i + 1) + (S.count !== Infinity ? ' of ' + S.count : '') + ' · Lv ' + S.level + ' ' + stageOf(S.level);
-    renderDots();
+    renderDots(); if (S.sumo) sumoHud();
   }
   function popScore(txt) { if (D.settings.pops === false) return; const r = $('#pScore').getBoundingClientRect(), e = document.createElement('div'); e.className = 'pop'; e.textContent = txt; e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.bottom + 4) + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 950); }
   function tick() {
     if (!S || S.over || view !== 'play') return;
     const now = performance.now();
+    if (S.sumo) return sumoTick(now);
     if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `${Math.max(0, Math.ceil(rem))}s left · Lv ${S.level} ${stageOf(S.level)}`; if (rem <= 0) return end(); }
     else if (S.inputting && !S.locked && S.qLimit) {
       const rem = S.qLimit - (now - S.qStart) / 1000; setBar(rem / S.qLimit, rem < S.qLimit * .3);
@@ -286,7 +294,7 @@
     if (S.count !== Infinity && S.i >= S.count) return end();
     const wk = D.weak[S.mode] || []; let q;
     if (wk.length && S.i > 1 && Math.random() < ({ off: 0, rare: .1, normal: .2, often: .4 }[D.settings.review] ?? .2)) { const w = wk[Math.floor(Math.random() * wk.length)]; q = JSON.parse(JSON.stringify(w.q)); q.review = true; q._w = w; }
-    else q = MM.gen(S.mode, S.level);
+    else q = MM.gen(S.sumo ? sumoPick() : S.mode, S.level);
     S.q = q; S.qid = (S.qid || 0) + 1; S.locked = false; S.inputting = false; S.buf = ''; S.tok = []; S.lastTick = 0; document.dispatchEvent(new Event('mm:q'));
     if (q.kind === 'soroban') S.sor = Array.from({ length: q.rods }, () => ({ h: 0, e: 0 }));
     S.qLimit = S.fmt === 'survival' ? Math.max(5, Math.round(q.par * 2)) : S.perQ;
@@ -379,7 +387,7 @@
     if (q.review && q._w) { if (ok) { q._w.got++; if (q._w.got >= 2) { const i = wk.indexOf(q._w); if (i >= 0) wk.splice(i, 1); } } else q._w.got = 0; }
     /* adaptive level */
     S.recent.push({ ok, t, par: q.par });
-    if (D.settings.adapt && !q.review) adapt();
+    if (D.settings.adapt && !q.review && !S.sumo) adapt();
     const qc = $('#qc'); qc.classList.add(ok ? 'ok' : 'bad'); qc.insertAdjacentHTML('beforeend', `<div class="hanko slam${ok ? ' ok' : ''}">${ok ? '✓' : '×'}</div>`);
     if (q.kind === 'choice') $$('#inp .choices button').forEach(b => { if (b.dataset.c === q.answer) b.classList.add('right'); else if (b.dataset.c === you) b.classList.add('wrong'); });
     const est = q.mode === 'est' ? estLine(q, parseFloat(you)) : '';
@@ -388,12 +396,12 @@
       sfx('bad'); buzz([40, 30, 40]);
       $('#qx').innerHTML = `<div class="reveal">${you === 'time up' ? 'Time up · ' : ''}Answer: ${ansText(q)}${q.explain ? `<small>${q.explain}</small>` : ''}</div>${est}`;
     }
-    hud();
+    hud(); if (S.sumo) { sumoApply(ok, t, q); if (S.sumo.decided) return; }
     if (ok) later(cont, advMs(q, !!est));
-    else if (S.fmt === 'sprint') later(cont, 800);
+    else if (S.fmt === 'sprint' || S.sumo) later(cont, 950);
     else $('#inp').innerHTML = `<button class="btn big nextb" data-k="ok">Next →</button>`;
   }
-  function cont() { if (!S || S.over || S.adv === S.qid) return; S.adv = S.qid; S.i++; if (S.fmt === 'survival' && S.lives <= 0) return end(); nextQ(); }
+  function cont() { if (!S || S.over || (S.sumo && S.sumo.decided) || S.adv === S.qid) return; S.adv = S.qid; S.i++; if (S.fmt === 'survival' && S.lives <= 0) return end(); nextQ(); }
   function adapt() {
     const w = S.fmt === 'survival' ? 4 : 5; if (S.recent.length < w) return;
     const last = S.recent.slice(-w), c = last.filter(x => x.ok).length, par = last.reduce((a, x) => a + x.par, 0) / w, med = median(last.map(x => x.t));
@@ -481,6 +489,116 @@
     customHud(`Pairs ${S.i} of ${S.count} · Moves ${S.moves}`);
   }
 
+  /* ======================== Katana: bamboo cutting (takegiri) ======================== */
+  function ptSeg(px, py, ax, ay, bx, by) { const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy || 1; let t = ((px - ax) * vx + (py - ay) * vy) / l; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - (ax + t * vx), py - (ay + t * vy)); }
+  function segsCross(ax, ay, bx, by, cx, cy, dx, dy) { const o = (px, py, qx, qy, rx, ry) => (qy - py) * (rx - qx) - (qx - px) * (ry - qy); const d1 = o(ax, ay, bx, by, cx, cy), d2 = o(ax, ay, bx, by, dx, dy), d3 = o(cx, cy, dx, dy, ax, ay), d4 = o(cx, cy, dx, dy, bx, by); return d1 * d2 < 0 && d3 * d4 < 0; }
+  const segDist = (ax, ay, bx, by, cx, cy, dx, dy) => segsCross(ax, ay, bx, by, cx, cy, dx, dy) ? 0 : Math.min(ptSeg(ax, ay, cx, cy, dx, dy), ptSeg(bx, by, cx, cy, dx, dy), ptSeg(cx, cy, ax, ay, bx, by), ptSeg(dx, dy, ax, ay, bx, by));
+  function ktBanner(text, ms) { const b = $('#ktBanner'); if (!b || !text) return; b.innerHTML = '<span>' + text + '</span>'; setTimeout(() => { if (b.firstChild && b.textContent === text) b.innerHTML = ''; }, ms); }
+  function ktHud() { const k = S.kt; customHud(`Cut ${k.hit} · missed ${k.miss}`); $('#pLives').textContent = '●'.repeat(Math.max(0, k.lives)); }
+  function katanaStart() {
+    const st = MM.katanaStream(S.level), k = S.kt = { st, items: [], debris: [], lives: Math.max(1, D.settings.lives || 3), hit: 0, miss: 0, wrong: 0, el: 0, next: 0, seg: -1, scale: 1, slowUntil: 0, last: 0, pts: [], down: false, raf: 0, done: false };
+    S.count = st.items.length; S.i = 0;
+    $('#pArea').innerHTML = `<div class="kt-field" id="ktField">${Art.ktScene()}<div class="kt-scroll" id="ktScroll"><i></i><div><small>Cut every stalk that equals</small><b id="ktT">?</b></div><i></i></div><div class="kt-items" id="ktItems"></div><canvas id="ktTrail"></canvas><div class="kt-banner" id="ktBanner"></div><div class="kt-sword">${Art.katana(230)}</div></div>`;
+    const f = $('#ktField'), cv = $('#ktTrail'); k.W = f.clientWidth; k.H = f.clientHeight; cv.width = k.W; cv.height = k.H; k.cx = cv.getContext('2d');
+    const pos = e => { const r = f.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    f.addEventListener('pointerdown', e => { if (!S || S.over || S.kt !== k) return; k.down = true; try { f.setPointerCapture(e.pointerId); } catch (x) { } const p = pos(e); k.pts = [{ x: p[0], y: p[1], t: performance.now() }]; e.preventDefault(); });
+    f.addEventListener('pointermove', e => { if (!k.down) return; const p = pos(e), l = k.pts[k.pts.length - 1] || { x: p[0], y: p[1] }; k.pts.push({ x: p[0], y: p[1], t: performance.now() }); if (k.pts.length > 40) k.pts.shift(); ktSlash(l.x, l.y, p[0], p[1]); });
+    const up = () => { k.down = false; }; f.addEventListener('pointerup', up); f.addEventListener('pointercancel', up);
+    ktHud(); ktBanner('Draw your blade!', 1100); sfx('taiko');
+    later(() => { k.last = performance.now(); k.raf = requestAnimationFrame(ktLoop); }, 1200);
+  }
+  function ktPlace(o) { o.el.style.transform = `translate(${(o.x - 32).toFixed(1)}px,${(o.y - 75).toFixed(1)}px) rotate(${o.r.toFixed(1)}deg)`; }
+  function ktSpawn(it) {
+    const k = S.kt;
+    if (it.seg !== k.seg) { k.items.slice().forEach(x => { x.el.remove(); if (x.match && !x.cut) ktMiss(x); }); k.items = []; k.seg = it.seg; $('#ktT').textContent = it.target; const sc = $('#ktScroll'); sc.classList.remove('roll'); void sc.offsetWidth; sc.classList.add('roll'); sfx('flash'); if (it.seg) ktBanner('New target!', 900); }
+    const H = k.H, W = k.W, h = H * (.5 + Math.random() * .26), air = it.air, g = 8 * h / (air * air);
+    const el = document.createElement('div'); el.className = 'kt-item'; el.innerHTML = Art.bamboo() + `<div class="kt-tag"><i></i><b>${it.expr}</b></div>`; $('#ktItems').appendChild(el);
+    const o = { el, it, x: W * it.x, y: H + 70, vx: ((Math.random() - .5) * .32 * W) / air, vy: -(g * air / 2), g, r: (Math.random() - .5) * 24, vr: (Math.random() - .5) * .03, match: it.match, cut: false };
+    k.items.push(o); ktPlace(o);
+  }
+  function ktLoop(ts) {
+    const k = S && S.kt; if (!k || S.over || k.done) return; k.raf = requestAnimationFrame(ktLoop);
+    const raw = Math.min(40, ts - k.last); k.last = ts; k.scale = performance.now() < k.slowUntil ? .5 : 1; const dt = raw * k.scale; k.el += dt;
+    while (k.next < k.st.items.length && k.st.items[k.next].at <= k.el) { ktSpawn(k.st.items[k.next]); k.next++; }
+    for (let i = k.items.length - 1; i >= 0; i--) { const o = k.items[i]; o.vy += o.g * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.r += o.vr * dt * 60; ktPlace(o); if (o.vy > 0 && o.y > k.H + 90) { o.el.remove(); k.items.splice(i, 1); if (o.match && !o.cut) ktMiss(o); } }
+    for (let i = k.debris.length - 1; i >= 0; i--) { const d = k.debris[i]; d.vy += d.g * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.r += d.vr * dt; d.life -= raw; d.el.style.transform = `translate(${(d.x - 32).toFixed(1)}px,${(d.y - 75).toFixed(1)}px) rotate(${d.r.toFixed(1)}deg)`; d.el.style.opacity = Math.max(0, Math.min(1, d.life / 350)); if (d.life <= 0) { d.el.remove(); k.debris.splice(i, 1); } }
+    const c = k.cx, now = performance.now(); c.clearRect(0, 0, k.W, k.H); k.pts = k.pts.filter(p => now - p.t < 260);
+    for (let i = 1; i < k.pts.length; i++) { const a = k.pts[i - 1], b = k.pts[i], life = 1 - (now - b.t) / 260; c.strokeStyle = `rgba(215,238,255,${life.toFixed(2)})`; c.lineWidth = 2 + 9 * life * (i / k.pts.length); c.lineCap = 'round'; c.shadowColor = '#7fc8ff'; c.shadowBlur = 14; c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke(); } c.shadowBlur = 0;
+    if (k.next >= k.st.items.length && !k.items.length && !k.debris.length && !k.done) { k.done = true; later(() => end(), 700); }
+  }
+  function ktSlash(ax, ay, bx, by) {
+    const k = S && S.kt; if (!k || k.done || !k.last || Math.hypot(bx - ax, by - ay) < 3) return;
+    for (const o of k.items.slice()) { if (o.cut) continue; const a = o.r * Math.PI / 180, hx = Math.sin(a) * 68, hy = -Math.cos(a) * 68; if (segDist(ax, ay, bx, by, o.x - hx, o.y - hy, o.x + hx, o.y + hy) < 22) ktCut(o, Math.atan2(by - ay, bx - ax)); }
+  }
+  function ktFx(x, y, ang, good) {
+    const f = $('#ktField'); if (!f) return; const fl = document.createElement('i'); fl.className = 'kt-flash'; fl.style.left = x + 'px'; fl.style.top = y + 'px'; fl.style.rotate = ang + 'rad'; if (!good) fl.style.filter = 'hue-rotate(150deg) saturate(3)'; f.appendChild(fl); setTimeout(() => fl.remove(), 380);
+    for (let i = 0; i < 9; i++) { const s = document.createElement('i'); s.className = 'kt-spark'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.setProperty('--dx', (Math.cos(ang + (Math.random() - .5) * 1.8) * (30 + Math.random() * 70)) + 'px'); s.style.setProperty('--dy', (Math.sin(ang + (Math.random() - .5) * 1.8) * (30 + Math.random() * 70) - 10) + 'px'); if (!good) s.style.background = '#ff6a5a'; f.appendChild(s); setTimeout(() => s.remove(), 650); }
+    if (good) { const r = f.getBoundingClientRect(); BG.burstAt(r.left + x, r.top + y, 3); }
+  }
+  function ktCut(o, ang) {
+    const k = S.kt; o.cut = true; const i = k.items.indexOf(o); if (i >= 0) k.items.splice(i, 1);
+    [0, 1].forEach(side => { const h = o.el.cloneNode(true); h.classList.add('kt-half'); h.style.clipPath = side ? 'inset(50% 0 0 0)' : 'inset(0 0 50% 0)'; $('#ktItems').appendChild(h); k.debris.push({ el: h, x: o.x, y: o.y, vx: o.vx + (side ? -.06 : .06), vy: o.vy + (side ? .06 : -.12), g: .0016, r: o.r, vr: side ? -.18 : .22, life: 950 }); });
+    o.el.remove(); ktFx(o.x, o.y, ang, o.match); sfx('slash');
+    if (o.match) {
+      credit(true, null); k.hit++; S.log.push({ p: `Cut ${o.it.expr} = ${o.it.val}`, you: 'cut', ans: 'cut it', ok: true, t: 0, lvl: S.level });
+      if (S.streak && S.streak % 5 === 0) { k.slowUntil = performance.now() + 3200; ktBanner('Kiai! Slow-motion focus', 1300); }
+    } else {
+      credit(false, null); k.wrong++; k.lives--; S.log.push({ p: `Cut ${o.it.expr} = ${o.it.val} (target ${o.it.target})`, you: 'cut', ans: 'spare it', ok: false, t: 0, lvl: S.level }); ktBanner('Wrong stalk!', 800);
+      const f = $('#ktField'); f.classList.remove('hurt'); void f.offsetWidth; f.classList.add('hurt');
+      if (k.lives <= 0) { k.done = true; ktBanner('Blade chipped. Round over', 1300); later(() => end(), 1200); }
+    }
+    ktHud();
+  }
+  function ktMiss(o) { const k = S.kt; if (!k) return; k.miss++; S.streak = 0; S.log.push({ p: `Missed ${o.it.expr} = ${o.it.val}`, you: 'not cut', ans: 'cut it', ok: false, t: 0, lvl: S.level }); ktBanner('Missed one', 600); ktHud(); }
+
+  /* ======================== Sumo: dohyō duel ======================== */
+  const SUMO_RANKS = ['Jonokuchi', 'Jonidan', 'Sandanme', 'Makushita', 'Juryo', 'Maegashira', 'Komusubi', 'Sekiwake', 'Ozeki', 'Yokozuna'];
+  const KIMARITE = [['Oshidashi', 'frontal push-out'], ['Yorikiri', 'frontal force-out'], ['Tsukidashi', 'thrust-out'], ['Hatakikomi', 'slap-down'], ['Uwatenage', 'overarm throw'], ['Tsuridashi', 'lift-out'], ['Yoritaoshi', 'frontal crush-down']];
+  const SUMO_INT = [null, 10, 9, 8, 7, 6.2, 5.5, 4.8, 4.2, 3.6, 3.0];
+  function sumoPick() { const L = S.level, pool = ['add', 'mul', 'div']; if (L >= 3) pool.push('mix', 'sq'); if (L >= 5) pool.push('frac', 'alg'); if (L >= 7) pool.push('trick', 'seq'); return pickOne(pool); }
+  function sumoBan(html) { const b = $('#sumoBanner'); if (b) b.innerHTML = html ? `<div>${html}</div>` : ''; }
+  function sumoStart() {
+    S.sumo = { pos: 0, wins: 0, losses: 0, bout: 1, decided: false, intro: true, last: performance.now(), interval: SUMO_INT[S.level] * 1000 };
+    $('#pArea').innerHTML = ''; hud();
+    const w = $('#sumoWrap'); w.hidden = false;
+    w.innerHTML = `${Art.sumoScene()}<div class="sumo-name l">You</div><div class="sumo-name r">${SUMO_RANKS[S.level - 1]}</div><div class="sumo-score" id="sumoScore"></div><div class="sumo-banner" id="sumoBanner"></div>`;
+    sumoBoutIntro();
+  }
+  function sumoRender() {
+    const s = S.sumo, c = 300 + s.pos * 36; $('#rkL').style.transform = `translate(${c - 42}px,236px)`; $('#rkR').style.transform = `translate(${c + 42}px,236px)`;
+    $('#sumoScore').innerHTML = `<b>You</b> <span class="pips">${'<i class="w"></i>'.repeat(s.wins)}${'<i></i>'.repeat(Math.max(0, 2 - s.wins))}</span><em>first to 2</em><span class="pips">${'<i class="w"></i>'.repeat(s.losses)}${'<i></i>'.repeat(Math.max(0, 2 - s.losses))}</span><b>Rival</b>`;
+  }
+  function sumoHud() { const s = S.sumo; $('#pProg').textContent = `Bout ${s.bout} · vs ${SUMO_RANKS[S.level - 1]} (Lv ${S.level})`; $('#pLives').textContent = ''; }
+  function sumoBoutIntro() {
+    const s = S.sumo; s.decided = false; s.intro = true; s.pos = 0; S.locked = true; S.inputting = false; ['#rkL', '#rkR'].forEach(x => $(x).classList.remove('out', 'push')); sumoRender(); setBar(1, false);
+    sumoBan(`<small>Bout ${s.bout}</small>Hakkeyoi!`); sfx('taiko');
+    const w = $('#sumoWrap'); for (let i = 0; i < 14; i++) { const e = document.createElement('i'); e.className = 'salt'; e.style.setProperty('--dx', (Math.random() * 160 - 80) + 'px'); e.style.setProperty('--dy', (Math.random() * -50 - 10) + 'px'); e.style.left = (46 + Math.random() * 8) + '%'; w.appendChild(e); setTimeout(() => e.remove(), 1100); }
+    later(() => { sumoBan(''); s.intro = false; s.last = performance.now(); nextQ(); }, 1500);
+  }
+  function sumoAnim(side, power) {
+    const el = $(side === 'L' ? '#rkL' : '#rkR'); if (!el) return; el.classList.add('push'); setTimeout(() => el.classList.remove('push'), 380);
+    const fx = $('#sumoFx'), c = 300 + S.sumo.pos * 36; if (fx) { fx.insertAdjacentHTML('beforeend', `<circle class="puff" cx="${c}" cy="234" r="7"/><circle class="puff" cx="${c - 18}" cy="236" r="5"/><circle class="puff" cx="${c + 18}" cy="236" r="5"/>`); setTimeout(() => { while (fx.firstChild && fx.children.length > 9) fx.removeChild(fx.firstChild); }, 800); }
+    if (power >= 2) { const w = $('#sumoWrap'); w.classList.remove('shake'); void w.offsetWidth; w.classList.add('shake'); }
+  }
+  function sumoCheck() { const s = S.sumo; if (s.pos >= 5) sumoBout(true); else if (s.pos <= -5) sumoBout(false); }
+  function sumoApply(ok, t, q) {
+    const s = S.sumo; if (s.decided) return;
+    if (ok) { const d = 1 + (t < q.par * .6 ? 1 : 0) + (S.streak >= 3 ? 1 : 0); s.pos += d; sumoAnim('L', d); sfx('thud'); }
+    else { s.pos -= 1; sumoAnim('R', 1); }
+    s.last = performance.now(); sumoRender(); sumoCheck();
+  }
+  function sumoTick(now) {
+    const s = S.sumo; if (s.decided || s.intro) return; const frac = (now - s.last) / s.interval; setBar(1 - frac, frac > .7);
+    if (frac >= 1) { s.last = now; S.streak = 0; s.pos -= 1; sumoAnim('R', 1); sfx('thud'); sumoRender(); hud(); sumoCheck(); }
+  }
+  function sumoBout(win) {
+    const s = S.sumo; s.decided = true; S.locked = true; S.inputting = false; if (win) s.wins++; else s.losses++;
+    const k = pickOne(KIMARITE); (win ? $('#rkR') : $('#rkL')).classList.add('out'); sumoRender();
+    sumoBan(`<small>${win ? 'You win the bout' : 'You lose the bout'}</small>${k[0]}!<em>${k[1]}</em>`); sfx(win ? 'win' : 'down');
+    if (win) { S.score += 40 + S.level * 4; BG.confetti(40); } hud();
+    later(() => { if (s.wins >= 2 || s.losses >= 2) return end(); s.bout++; sumoBoutIntro(); }, 2700);
+  }
+
   /* ---- input wiring ---- */
   $('#pArea').addEventListener('click', e => {
     if (!S) return; const b = e.target.closest('button,.bd'); if (!b) return;
@@ -498,7 +616,7 @@
     if (e.target.id === 'ans' && k !== 'Enter') return;
     if (S.mode === 'nback') { if (k === ' ' || k === 'm' || k === 'ArrowRight') { e.preventDefault(); nbRespond(true); } else if (k === 'n' || k === 'ArrowLeft') nbRespond(false); return; }
     if (S.mode === 'focus') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') { e.preventDefault(); fgTap(); } return; }
-    if (S.mode === 'karuta') return;
+    if (S.mode === 'karuta' || S.mode === 'katana') return;
     if (k === 'Enter' || (S.locked && k === ' ')) { e.preventDefault(); return press('ok'); }
     if (k === 'Escape') return;
     const q = S.q; if (!q) return;
@@ -516,16 +634,17 @@
     if (/^\d$/.test(k)) press(k); else if (k === 'Backspace') press('bk'); else if (k === '-') press('-'); else if (k === '.' || k === ',') press('.'); else if (k === 'Delete') press('clr');
   });
   $('#quit').onclick = () => { if (!S) return go('home'); if (S.log.length) end(); else { endSilent(); W = null; go('home'); } };
-  function endSilent() { if (S) { S.over = true; clearInterval(S.iv); S.tms.forEach(clearTimeout); } BG.dim(false); }
+  function endSilent() { if (S) { S.over = true; clearInterval(S.iv); S.tms.forEach(clearTimeout); if (S.kt) cancelAnimationFrame(S.kt.raf); } $('#sumoWrap').hidden = true; document.body.classList.remove('sumo-on'); BG.dim(false); }
 
   /* ================= finishing ================= */
-  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45] };
+  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45], katana: [.8, .55] };
   function end(noView) {
     if (!S || S.over) return; endSilent();
     const n = S.log.length; if (!n) { W = null; return go('home'); }
     const c = S.log.filter(x => x.ok).length, avg = S.log.reduce((a, x) => a + x.t, 0) / n, acc = c / n;
     let newLevel = S.level;
-    if (CUSTOM.has(S.mode) && D.settings.adapt) { const [up, dn] = THRESH[S.mode]; newLevel = acc >= up ? Math.min(maxLv(), S.startLevel + 1) : acc <= dn ? Math.max(1, S.startLevel - 1) : S.startLevel; }
+    if (S.sumo && D.settings.adapt) { const w = S.sumo.wins, l = S.sumo.losses; newLevel = w >= 2 ? Math.min(maxLv(), S.startLevel + 1) : (l >= 2 && w === 0) ? Math.max(1, S.startLevel - 1) : S.startLevel; }
+    else if (CUSTOM.has(S.mode) && D.settings.adapt) { const [up, dn] = THRESH[S.mode]; newLevel = acc >= up ? Math.min(maxLv(), S.startLevel + 1) : acc <= dn ? Math.max(1, S.startLevel - 1) : S.startLevel; }
     if (D.settings.adapt) D.levels[S.mode] = newLevel; else D.levels[S.mode] = S.startLevel;
     const st = D.stats[S.mode] = D.stats[S.mode] || { n: 0, c: 0, t: 0, best: 0, s: 0 };
     st.n += n; st.c += c; st.t += S.log.reduce((a, x) => a + x.t, 0); st.best = Math.max(st.best, S.score); st.s++;
@@ -535,7 +654,7 @@
     const before = rankOf(D.xp - S.score).i, after = rankOf(D.xp).i; const newBadges = checkBadges();
     const gd = checkGoal();
     save();
-    const r = { mode: S.mode, n, c, acc, avg, score: S.score, best: S.best, from: S.startLevel, to: newLevel, log: S.log, fmt: S.fmt, cfg: S.cfg, rankUp: after > before ? RANKS[after][1] : null, newBadges, goalDone: gd };
+    const r = { mode: S.mode, n, c, acc, avg, score: S.score, best: S.best, from: S.startLevel, to: newLevel, log: S.log, fmt: S.fmt, cfg: S.cfg, rankUp: after > before ? RANKS[after][1] : null, newBadges, goalDone: gd, extra: S.sumo ? { wins: S.sumo.wins, losses: S.sumo.losses, rank: SUMO_RANKS[S.startLevel - 1], newRank: SUMO_RANKS[newLevel - 1] } : null };
     if (W) W.res.push(r);
     if (!noView) renderResult(r);
   }
@@ -550,12 +669,13 @@
     const last = wkMode && W.idx >= W.segs.length - 1;
     let title = pct === 100 ? 'Flawless' : pct >= 85 ? 'Excellent' : pct >= 65 ? 'Nice work' : pct >= 40 ? 'Keep going' : 'Every miss is practice';
     const grade = pct === 100 ? 'PERFECT' : pct >= 85 ? 'GREAT' : pct >= 65 ? 'GOOD' : pct >= 40 ? 'STEADY' : 'GROWING';
+    let grade2 = grade; if (r.extra) { const e = r.extra; title = e.wins >= 2 ? 'Match won!' : e.losses >= 2 ? 'Match lost' : 'Match paused'; grade2 = e.wins >= 2 ? 'VICTORY' : e.losses >= 2 ? 'DEFEAT' : 'BREAK'; }
     if (last) { const d = D.days[today()]; if (!d.wk) { D.xp += 50; d.wk = true; save(); } title = 'Kata complete'; }
     const mistakes = r.log.filter(x => !x.ok);
     const lvTxt = r.to > r.from ? `▲ ${r.from} → ${r.to}` : r.to < r.from ? `▼ ${r.from} → ${r.to}` : `Lv ${r.to}`;
     const maxT = Math.max(1, ...r.log.map(x => x.t));
     const tl = r.log.length > 1 ? `<div class="card sec"><h3>Your round, question by question</h3><div class="tl">${r.log.map((x, i) => `<i class="${x.ok ? 'ok' : 'bad'}" style="height:${clamp(x.t / maxT * 100, 8, 100)}%" title="#${i + 1}: ${x.t.toFixed(1)}s"></i>`).join('')}</div><p class="muted sm" style="margin:6px 0 0">Green = correct, red = missed. Taller bars took longer.</p></div>` : '';
-    $('#v-result').innerHTML = `<div class="card resHero"><div class="hanko big word slam">${grade}</div><h1 style="font-size:2rem">${title}</h1><p class="muted">${m.n}${wkMode ? ` · exercise ${W.idx + 1} of ${W.segs.length}` : ''}${r.rankUp ? `<br><b>New belt: ${r.rankUp}</b>` : ''}</p>
+    $('#v-result').innerHTML = `<div class="card resHero"><div class="hanko big word slam">${grade2}</div><h1 style="font-size:2rem">${title}</h1><p class="muted">${m.n}${wkMode ? ` · exercise ${W.idx + 1} of ${W.segs.length}` : ''}${r.extra ? `<br><b>${r.extra.wins}–${r.extra.losses} against a ${r.extra.rank}${r.to > r.from ? ' · promoted to ' + r.extra.newRank + '!' : ''}</b>` : ''}${r.rankUp ? `<br><b>New belt: ${r.rankUp}</b>` : ''}</p>
       <div class="tiles"><div class="card tile"><b>${r.score}</b><small>score</small></div><div class="card tile"><b>${pct}%</b><small>${r.c}/${r.n} correct</small></div><div class="card tile"><b>${r.avg.toFixed(1)}s</b><small>avg time</small></div><div class="card tile"><b>${r.best}</b><small>best streak</small></div><div class="card tile"><b>${lvTxt}</b><small>level · ${stageOf(r.to)}</small></div></div>
       ${r.newBadges.map(b => `<p class="pill">Badge unlocked: ${b[2]}</p>`).join(' ')}${r.goalDone ? '<p class="pill">Your Daruma has both eyes! Weekly goal reached</p>' : ''}
       ${last ? `<p class="lead" style="margin:8px auto">All 5 exercises done: ${W.res.reduce((a, x) => a + x.score, 0) + 50} points (+50 bonus). See you tomorrow! ${streak()}-day streak.</p>` : ''}

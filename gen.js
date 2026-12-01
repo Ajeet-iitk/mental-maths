@@ -317,6 +317,21 @@
     return { ms, rules, trials };
   }
 
+  /* ---------- Katana: bamboo cutting stream ---------- */
+  function katanaStream(L) {
+    const total = 24, seg = 8, gap = [null, 1500, 1400, 1300, 1200, 1100, 1000, 920, 850, 780, 700][L], air = [null, 3200, 3050, 2900, 2750, 2600, 2450, 2300, 2150, 2000, 1850][L], pause = Math.round(air * .9);
+    const items = []; let T = 0;
+    for (let i = 0; i < total; i++) {
+      const sg = Math.floor(i / seg);
+      if (i % seg === 0) T = L < 4 ? R(8, 30) : L < 8 ? R(12, 60) : R(20, 120);
+      const match = i % seg === 2 || (i % seg !== seg - 1 && Math.random() < .4);
+      let val = T, expr;
+      if (match) expr = exprFor(T);
+      else { const d = L < 6 ? [-1, 1, -2, 2, -3, 3, -5, 5, -10, 10] : [-1, 1, -2, 2, -3, 3]; do val = T + pick(d); while (val === T || val < 2); expr = exprFor(val); }
+      items.push({ expr, val, match, target: T, at: i * gap + sg * pause, air, x: .12 + Math.random() * .76, seg: sg });
+    }
+    return { items, total, gap, air, seg };
+  }
   const PAR = { span: [6, 1.5], sor: [5, 2.5], add: [2.5, 1.3], mul: [2.5, 1.6], div: [3, 1.6], mix: [5, 1.6], sq: [2.5, 1], frac: [4, 1.5], trick: [5, 1.5], est: [6, 1], cmp: [3, .4], flash: [4, .8], seq: [8, 2], alg: [6, 2.5], g24: [30, 6] };
   const GEN = { span, sor, add, mul, div, mix, sq, frac, trick, est, cmp, flash, seq, alg, g24 };
   function gen(mode, L) {
@@ -326,6 +341,6 @@
     q.par = q.par || PAR[mode][0] + PAR[mode][1] * L;
     return q;
   }
-  const api = { gen, nbackStream, karutaDeck, focusStream, solve, checkExpr, TRICKS, ev, MODE_IDS: Object.keys(GEN).concat(['nback', 'karuta', 'focus']) };
+  const api = { gen, nbackStream, katanaStream, exprFor, karutaDeck, focusStream, solve, checkExpr, TRICKS, ev, MODE_IDS: Object.keys(GEN).concat(['nback', 'karuta', 'focus']) };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.MM = api;
 })(typeof window !== 'undefined' ? window : globalThis);

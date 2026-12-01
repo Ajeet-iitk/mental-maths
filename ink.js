@@ -6,7 +6,7 @@
   const cv = document.createElement('canvas'); cv.id = 'ink'; cv.setAttribute('aria-hidden', 'true'); document.body.appendChild(cv);
   const ctx = cv.getContext('2d');
   /* controls that must keep working normally: never start a stroke on them */
-  const EXCL = 'a,button,input,select,textarea,label,summary,details,.bd,.kc,.tz,.chip,.sw,header,.panel,.overlay,.sheet,#pencilDock,.pdbar,.ibtn,.keys,.opb,.choices,.chipsN,.disp,#nav,.swt,.opslot,.ntrack,.gcell,.hcell,.balctl';
+  const EXCL = 'a,button,input,select,textarea,label,summary,details,.bd,.kc,.tz,.chip,.sw,header,.panel,.overlay,.sheet,#pencilDock,.pdbar,.ibtn,.keys,.opb,.choices,.chipsN,.disp,#nav,.swt,.opslot,.ntrack,.gcell,.hcell,.balctl,.kt-field,.sumoWrap';
   const WID = { e: 20, d: 52 };   /* rubber and duster widths */
   let W, H, dpr, strokes = [], cur = null, drawMode = false, tool = 'p', view = 'home', raf = 0, lastDust = 0, lastSwish = 0;
   const night = () => document.documentElement.hasAttribute('data-night');

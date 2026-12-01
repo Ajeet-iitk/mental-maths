@@ -613,3 +613,65 @@ html{font-size:16px}
 .countin b{font:800 8rem var(--disp);color:var(--cream);text-shadow:0 6px 30px rgba(0,0,0,.6);animation:cnt .7s ease-out both}
 @keyframes cnt{from{scale:2.2;opacity:0}35%{scale:1;opacity:1}to{scale:.85;opacity:.25}}
 .form>h3{margin:0 0 4px;padding-bottom:6px;border-bottom:1.5px solid var(--ink);font-size:1rem;letter-spacing:.04em}
+
+/* ================= Katana bamboo cut & Sumo duel ================= */
+.kt-field{position:relative;width:100%;height:min(64vh,430px);min-height:300px;border-radius:10px;overflow:hidden;border:3px solid #1d1a22;box-shadow:0 16px 26px -14px rgba(0,0,0,.75),inset 0 0 0 2px rgba(241,232,211,.22);touch-action:none;user-select:none;-webkit-user-select:none;background:#1a2646}
+.kt-field,.kt-field *{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='46' viewBox='0 0 46 46'%3E%3Cpath d='M4 42 L28 18' stroke='%23eef3fa' stroke-width='3.4' stroke-linecap='round'/%3E%3Cpath d='M4 42 L28 18' stroke='%238a93a2' stroke-width='1' stroke-linecap='round'/%3E%3Cpath d='M26 14 L32 20' stroke='%23d6ad4f' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M31 17 L42 6' stroke='%231d1a22' stroke-width='5' stroke-linecap='round'/%3E%3Cpath d='M33 19 L39 13' stroke='%23b5412d' stroke-width='2' stroke-dasharray='2 2'/%3E%3C/svg%3E") 4 42,crosshair!important}
+.kt-bg{position:absolute;inset:0;width:100%;height:100%}
+.kt-items{position:absolute;inset:0;pointer-events:none}
+.kt-field canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.kt-item{position:absolute;left:0;top:0;width:64px;height:150px;will-change:transform;pointer-events:none}
+.kt-item .bam{position:absolute;left:0;top:0;filter:drop-shadow(0 4px 4px rgba(0,0,0,.45))}
+.kt-tag{position:absolute;left:46px;top:30px;display:flex;flex-direction:column;align-items:flex-start}
+.kt-tag i{display:block;width:2px;height:12px;margin-left:14px;background:#d9c9a0}
+.kt-tag b{display:block;min-width:56px;padding:3px 9px;background:#f4ead0;border:1.5px solid #4a3220;border-radius:2px;color:#1f1c19;font:800 1.02rem var(--disp);text-align:center;white-space:nowrap;box-shadow:0 3px 6px rgba(0,0,0,.45)}
+.kt-scroll{position:absolute;top:8px;left:50%;translate:-50% 0;z-index:3;display:flex;align-items:center;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));pointer-events:none}
+.kt-scroll>i{display:block;width:12px;height:58px;border-radius:6px;background:linear-gradient(90deg,#6b4a2e,#a98055,#6b4a2e);box-shadow:inset 0 0 0 1px rgba(0,0,0,.3)}
+.kt-scroll>div{padding:6px 24px 7px;background:#f4ead0;text-align:center;border-block:2px solid #4a3220;min-width:150px}
+.kt-scroll small{display:block;font:600 .82rem var(--hand);color:#5b4630;letter-spacing:.02em}
+.kt-scroll b{display:block;font:800 1.9rem/1.05 var(--disp);color:#b5412d}
+.kt-scroll.roll>div{animation:unrollx .6s cubic-bezier(.2,.9,.3,1)}
+@keyframes unrollx{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0)}}
+.kt-banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
+.kt-banner span{display:block;padding:8px 24px;font:800 clamp(1.2rem,5vw,1.7rem) var(--disp);color:#fff;white-space:nowrap;text-shadow:0 3px 12px #000,0 0 20px #e0553c;animation:ban 1.2s ease-out both}
+@keyframes ban{0%{opacity:0;scale:.6}15%{opacity:1;scale:1.08}25%{scale:1}85%{opacity:1}100%{opacity:0;translate:0 -14px}}
+.kt-sword{position:absolute;left:-16px;bottom:8px;rotate:-10deg;opacity:.92;pointer-events:none;z-index:2}
+.kt-sword svg{display:block;filter:drop-shadow(0 4px 5px rgba(0,0,0,.55))}
+.kt-sword .glint{animation:glint 3.2s ease-in-out infinite}
+@keyframes glint{0%,68%{opacity:0;transform:translateX(0)}80%{opacity:.95}100%{opacity:0;transform:translateX(96px)}}
+.kt-flash{position:absolute;display:block;width:140px;height:4px;translate:-50% -50%;background:linear-gradient(90deg,transparent,#fff 30%,#bfe3ff 70%,transparent);box-shadow:0 0 16px #9fd6ff;pointer-events:none;animation:flash .38s ease-out forwards;z-index:3}
+@keyframes flash{from{opacity:1;scale:.3 1}to{opacity:0;scale:1.4 1}}
+.kt-spark{position:absolute;display:block;width:6px;height:6px;border-radius:50%;background:#ffe9a8;box-shadow:0 0 8px #ffcb55;pointer-events:none;animation:spark .6s ease-out forwards;z-index:3}
+@keyframes spark{to{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.3)}}
+.kt-field.hurt{animation:hurt .5s}
+@keyframes hurt{20%{box-shadow:inset 0 0 80px 24px rgba(220,40,30,.75)}to{box-shadow:inset 0 0 0 2px rgba(241,232,211,.22)}}
+
+.sumoWrap{position:relative;margin:2px 0 14px;border-radius:10px;overflow:hidden;border:3px solid #1d1411;box-shadow:0 16px 26px -14px rgba(0,0,0,.75),inset 0 0 0 2px rgba(241,232,211,.2);background:#201512}
+.sumoWrap[hidden]{display:none}
+.sumoSvg{display:block;width:100%;height:auto}
+.rk{transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.rk .lean{transform-box:fill-box;transform-origin:50% 100%;transition:transform .22s ease-out}
+.rk.push .lean{transform:rotate(7deg) translateX(10px)}
+.rk .fall{transition:transform 1.1s cubic-bezier(.4,0,.9,.5),opacity 1.1s}
+#rkR.out .fall{transform:translate(150px,120px) rotate(75deg);opacity:0}
+#rkL.out .fall{transform:translate(-150px,120px) rotate(-75deg);opacity:0}
+.sumo-name{position:absolute;top:3.5%;padding:3px 14px;font:800 .82rem var(--disp);letter-spacing:.1em;text-transform:uppercase;color:#f1e8d3;background:rgba(20,12,10,.84);border:1.5px solid #c9a15a;border-radius:3px;z-index:2}
+.sumo-name.l{left:3%}.sumo-name.r{right:3%}
+.sumo-score{position:absolute;left:0;right:0;bottom:2.5%;display:flex;gap:10px;justify-content:center;align-items:center;font:700 .8rem var(--ui);color:#f1e8d3;text-shadow:0 1px 3px #000;z-index:2}
+.sumo-score em{font:500 .82rem var(--hand);font-style:normal;opacity:.8}
+.sumo-score .pips{display:flex;gap:4px}.sumo-score .pips i{display:block;width:11px;height:11px;border-radius:50%;border:1.5px solid #f1e8d3}.sumo-score .pips i.w{background:#f1e8d3}
+.sumo-banner{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:3}
+.sumo-banner>div{text-align:center;padding:10px 34px;font:800 clamp(1.6rem,6vw,2.6rem) var(--disp);color:#fff;text-shadow:0 3px 14px #000,0 0 24px #e0553c;animation:ban 1.6s ease-out both;background:linear-gradient(90deg,transparent,rgba(20,10,8,.78) 18%,rgba(20,10,8,.78) 82%,transparent)}
+.sumo-banner small{display:block;font:600 .9rem var(--hand);letter-spacing:.08em;opacity:.92}
+.sumo-banner em{display:block;font:500 1rem var(--hand);font-style:normal;opacity:.92}
+.salt{position:absolute;bottom:34%;display:block;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 5px #fff;pointer-events:none;animation:salt 1s ease-out forwards;z-index:2}
+@keyframes salt{from{opacity:1;translate:0 0}to{opacity:0;translate:var(--dx) var(--dy)}}
+.puff{fill:#e8d5b0;opacity:.75;transform-box:fill-box;transform-origin:center;animation:puff .75s ease-out forwards}
+@keyframes puff{to{opacity:0;transform:scale(3.2) translateY(-12px)}}
+.sumoWrap.shake{animation:wshake .32s}
+@keyframes wshake{25%{translate:-5px 2px}50%{translate:5px -2px}75%{translate:-3px 1px}}
+.sumo-on .qcard{min-height:112px;padding:14px 12px}
+.sumo-on .tbar i{background:linear-gradient(90deg,#7a2a20,#c8402f)}
+.sumo-on .prompt{font-size:clamp(1.8rem,7vw,2.6rem)}
+
+.rk .face{transform:scale(1.1);transform-box:fill-box;transform-origin:50% 100%}

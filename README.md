@@ -1,6 +1,6 @@
 # Mental Maths
 
-**A fast, free, mobile-friendly mental-maths dojo, designed as a Japanese stab-bound notebook.** 18 research-based exercises, adaptive levels (Shu-Ha-Ri), a daily kata, timers, a breathing garden, habit strips, a built-in guide and generated music. No installs, no accounts, no tracking: everything runs in your browser and works offline.
+**A fast, free, mobile-friendly mental-maths dojo, designed as a Japanese stab-bound notebook.** 20 research-based exercises, adaptive levels (Shu-Ha-Ri), a daily kata, timers, a breathing garden, habit strips, a built-in guide and generated music. No installs, no accounts, no tracking: everything runs in your browser and works offline.
 
 ### 👉 **[Play it live → ajeet-iitk.github.io/mental-maths](https://ajeet-iitk.github.io/mental-maths/)**
 
@@ -19,15 +19,20 @@
   <img src="screenshots/mobile-karuta.png" alt="Karuta Match memory cards" width="19%">
   <img src="screenshots/mobile-compare.png" alt="Quick Compare" width="19%">
 </p>
+<p align="center">
+  <img src="screenshots/katana.png" alt="Katana Bamboo Cut" width="49%">
+  <img src="screenshots/sumo.png" alt="Sumo Dohyo Duel" width="49%">
+</p>
 
 ## What's inside
 
-### 18 exercises, each with 10 levels
+### 20 exercises, each with 10 levels
 | Group | Exercises |
 |---|---|
 | **Core calculation** | Add & Subtract · Multiply · Divide · Order of Operations · Squares, Cubes & Roots · Fractions & Percent |
 | **Speed tricks & number sense** | Trick Trainer (11 shortcuts) · Estimation (with a number line) · Quick Compare |
 | **Reasoning & logic** | Solve for X · Number Patterns · Make the Target (the "24 game") |
+| **Samurai & sumo games** | **Katana Bamboo Cut** (slice only the bamboo that equals the target, with slow-motion Kiai focus) · **Sumo Dohyō Duel** (out-calculate a wrestler and climb from Jonokuchi to Yokozuna) |
 | **Memory, focus & visualisation** | Flash Total (anzan style) · Math N-Back · **Digit Span** · **Karuta Match** (memory cards) · **Focus Dojo** (go/no-go with rule switching) · **Soroban Visualiser** (read and set an abacus) |
 
 ### Training features
@@ -80,7 +85,8 @@ python -m http.server 8000     # then open http://localhost:8000
 | File | Purpose |
 |---|---|
 | `index.html`, `style.css`, `fonts.css` | App shell, responsive layout, day/night themes, washi-notebook styling, self-hosted fonts (Shippori Mincho, Zen Kaku Gothic New, Klee One) |
-| `gen.js` | Question generators and puzzle logic for all 18 exercises (pure, unit-testable in Node) |
+| `gen.js` | Question generators and puzzle logic for the exercises (pure, unit-testable in Node) |
+| `arts.js` | Hand-built SVG artwork: katana, bamboo, dusk garden, sumo hall, wrestlers, referee |
 | `app.js` | Sessions, adaptive engine, game runners, scoring, stats, badges, settings, Explore |
 | `dojo.js` | Dojo (omikuji, Daruma, zen garden, habits) and the Guide page |
 | `ink.js` | Pencil scribbling and rough-work mode |

@@ -109,6 +109,9 @@
         case 'flash': note(780, t, .08, 'sine', .3, sfx); break;
         case 'click': note(380, t, .05, 'triangle', .25, sfx); break;
         case 'wipe': { const b = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .7; g.gain.value = .5; s.connect(f); f.connect(g); g.connect(sfx); s.start(t); break; }
+        case 'slash': { const b = ctx.createBuffer(1, ctx.sampleRate * .22, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(5200, t); f.frequency.exponentialRampToValueAtTime(900, t + .2); g.gain.value = .9; s.connect(f); f.connect(g); g.connect(sfx); s.start(t); note(1760, t, .12, 'triangle', .18, sfx); break; }
+        case 'thud': { note(70, t, .28, 'sine', .8, sfx); note(48, t + .02, .3, 'sine', .6, sfx); break; }
+        case 'taiko': { note(95, t, .45, 'sine', .9, sfx); note(60, t + .03, .5, 'sine', .7, sfx); const b = ctx.createBuffer(1, ctx.sampleRate * .15, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ctx.createBufferSource(), g = ctx.createGain(); s.buffer = b; g.gain.value = .3; s.connect(g); g.connect(sfx); s.start(t); break; }
         case 'bell': [528, 1056, 1584].forEach((f, i) => note(f, t, 3.2 - i * .7, 'sine', .32 / (i + 1), sfx)); break;
       }
     }
