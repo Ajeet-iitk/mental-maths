@@ -97,6 +97,7 @@
         case 'win': [523, 659, 784, 1047, 1319].forEach((f, i) => note(f, t + i * .09, .4, 'triangle', .4, sfx)); break;
         case 'flash': note(780, t, .08, 'sine', .3, sfx); break;
         case 'click': note(380, t, .05, 'triangle', .25, sfx); break;
+        case 'wipe': { const b = ctx.createBuffer(1, ctx.sampleRate * .6, ctx.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length); const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain(); s.buffer = b; f.type = 'bandpass'; f.frequency.value = 1800; f.Q.value = .7; g.gain.value = .5; s.connect(f); f.connect(g); g.connect(sfx); s.start(t); break; }
         case 'bell': [528, 1056, 1584].forEach((f, i) => note(f, t, 3.2 - i * .7, 'sine', .32 / (i + 1), sfx)); break;
       }
     }

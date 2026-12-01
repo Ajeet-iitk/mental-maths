@@ -1,10 +1,10 @@
-/* Mental Maths — ambient layer: drifting sakura petals (day), fireflies (night), ink splashes, petal-storm celebration */
+/* Mental Maths — ambient layer: petals shed from the sakura trees on the shared wind (moonlit at night), fireflies, petal-storm celebration */
 (function () {
   'use strict';
   const cv = document.getElementById('bg'), c = cv.getContext('2d');
   const reduce = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const rnd = (a, b) => a + Math.random() * (b - a);
-  let W, H, dpr, petals = [], flies = [], splats = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;
+  let W, H, dpr, petals = [], flies = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;
   const PINK = ['#efc6cc', '#f3d6d9', '#e8b3bb', '#f6e1e1'];
 
   function petal(any, x, y) {
@@ -18,37 +18,36 @@
   }
   function drawPetal(p, alpha) {
     const s = p.s; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph))); c.globalAlpha = alpha;
-    c.fillStyle = p.c; c.beginPath(); c.moveTo(0, -s * .75);
+    c.fillStyle = night ? '#ead7e0' : p.c; c.beginPath(); c.moveTo(0, -s * .75);
     c.bezierCurveTo(s * .25, -s * 1.1, s, -s * .6, s * .7, s * .25); c.bezierCurveTo(s * .5, s * .85, 0, s, 0, s);
     c.bezierCurveTo(0, s, -s * .5, s * .85, -s * .7, s * .25); c.bezierCurveTo(-s, -s * .6, -s * .25, -s * 1.1, 0, -s * .75); c.fill(); c.restore();
   }
   function frame(ts) {
     requestAnimationFrame(frame);
     if (document.hidden) return;
-    const dt = Math.min(40, ts - last || 16); last = ts; tw += dt * .001; wind = Math.sin(tw * .25) * .35 + .12;
+    const dt = Math.min(40, ts - last || 16); last = ts; tw += dt * .001;
+    wind = window.SakuraWind ? SakuraWind.get() : Math.sin(tw * .25) * .35 + .12;
     c.clearRect(0, 0, W, H);
-    if (!night) {
-      for (let i = 0; i < petals.length; i++) {
-        const p = petals[i];
-        if (!reduce) {
-          p.ph += dt * .0025 * p.sp; p.y += p.vy * dt * .06 * (calm > .5 ? 1 : .5); p.x += (Math.sin(p.ph * .8) * .5 + wind) * dt * .05; p.r += p.vr * dt * .06;
-          const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy; if (d2 < 15000) { const f = (1 - d2 / 15000) * 3; p.x += dx / Math.sqrt(d2 + 1) * f; p.y += dy / Math.sqrt(d2 + 1) * f; }
-          if (p.y > H + 20 || p.x > W + 40) petals[i] = petal(false, p.x > W + 40 ? -20 : rnd(0, W));
-        }
-        drawPetal(p, p.a * .75 * calm);
+    /* petals shed from the canopies; stronger wind shakes more loose */
+    if (!reduce && window.SakuraWind && petals.length < 72 && Math.random() < (night ? .028 : .07) * (1 + Math.abs(wind) * 2.6) * calm * dt / 16) {
+      const e = SakuraWind.emit(); if (e) { const p = petal(false, e.x, e.y); p.e = 1; p.vy = rnd(.12, .38); petals.push(p); }
+    }
+    for (let i = 0; i < petals.length; i++) {
+      const p = petals[i];
+      if (!reduce) {
+        p.ph += dt * .0025 * p.sp; p.y += p.vy * dt * .06 * (calm > .5 ? 1 : .5); p.x += (Math.sin(p.ph * .8) * .5 + wind * 1.1) * dt * .05; p.r += p.vr * dt * .06;
+        const dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy; if (d2 < 15000) { const f = (1 - d2 / 15000) * 3; p.x += dx / Math.sqrt(d2 + 1) * f; p.y += dy / Math.sqrt(d2 + 1) * f; }
+        if (p.y > H + 20 || p.x > W + 40 || p.x < -60) { if (p.e) { petals.splice(i, 1); i--; continue; } petals[i] = petal(false, p.x > W + 40 || p.x < -60 ? (wind >= 0 ? -20 : W + 20) : rnd(0, W)); continue; }
       }
-    } else {
+      drawPetal(p, p.a * (night ? .5 : .75) * calm);
+    }
+    if (night) {
       for (const f of flies) {
-        if (!reduce) { f.ph += dt * .002 * f.sp; f.x += f.vx * dt * .06 + Math.sin(f.ph) * .25; f.y += f.vy * dt * .06 + Math.cos(f.ph * .7) * .2; if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10; if (f.y < -10) f.y = H + 10; if (f.y > H + 10) f.y = -10; }
+        if (!reduce) { f.ph += dt * .002 * f.sp; f.x += f.vx * dt * .06 + Math.sin(f.ph) * .25 + wind * .15; f.y += f.vy * dt * .06 + Math.cos(f.ph * .7) * .2; if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10; if (f.y < -10) f.y = H + 10; if (f.y > H + 10) f.y = -10; }
         const a = (.25 + .75 * Math.max(0, Math.sin(f.ph * 1.7))) * calm, g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 6);
         g.addColorStop(0, `rgba(238,222,130,${a})`); g.addColorStop(.25, `rgba(220,200,100,${a * .35})`); g.addColorStop(1, 'rgba(220,200,100,0)');
-        c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * 6, 0, 6.28); c.fill();
+        c.fillStyle = g; c.beginPath(); c.arc(f.x, f.y, f.r * 6, 0, 6.283); c.fill();
       }
-    }
-    for (let i = splats.length - 1; i >= 0; i--) {
-      const s = splats[i]; s.life -= dt; if (s.life <= 0) { splats.splice(i, 1); continue; }
-      s.x += s.vx * dt * .06; s.y += s.vy * dt * .06; s.vx *= .94; s.vy *= .94;
-      c.globalAlpha = Math.min(1, s.life / 500) * .55; c.fillStyle = night ? '#ece3cf' : '#1f1c19'; c.beginPath(); c.arc(s.x, s.y, s.r * Math.min(1, s.life / 300 + .3), 0, 6.28); c.fill();
     }
     for (let i = burst.length - 1; i >= 0; i--) {
       const p = burst[i]; p.vy += .00035 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt; p.ph += dt * .006; p.life -= dt;
@@ -61,8 +60,7 @@
   addEventListener('resize', size);
   window.BG = {
     setNight(n) { night = n; }, dim(v) { calm = v ? .35 : 1; },
-    ink(x, y) { if (reduce) return; for (let i = 0; i < 9; i++) { const a = rnd(0, 6.28), v = rnd(.4, 2.2); splats.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rnd(1.2, 3.6), life: rnd(450, 900) }); } },
-    spark() { },
+    ink() { }, spark() { },
     confetti(n = 70) {
       if (reduce) return;
       for (let i = 0; i < n; i++) {
