@@ -77,7 +77,25 @@
   }
   function fitCss(cv, w, h) { const d = Math.min(devicePixelRatio || 1, 2); cv.width = Math.round(w * d); cv.height = Math.round(h * d); const c = cv.getContext('2d'); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h); return c; }
 
-  function all() { drawDesk(); drawWM(); }
+  /* ---- home-screen scene for phones (the desk trees are hidden behind the page there) ---- */
+  const homeEl = document.getElementById('v-home'), ht = document.createElement('div'); ht.className = 'homeTree'; ht.setAttribute('aria-hidden', 'true');
+  ht.innerHTML = '<canvas class="hs"></canvas><canvas class="hb"></canvas><canvas class="hf"></canvas>'; homeEl.insertBefore(ht, homeEl.firstChild);
+  const hS = ht.querySelector('.hs'), hB = ht.querySelector('.hb'), hF = ht.querySelector('.hf'), homePts = [];
+  function drawHomeTree() {
+    const W = ht.clientWidth, H = ht.clientHeight; if (!W || !H) return;
+    const N = night(), pal = palette(); homePts.length = 0;
+    let c = place(hS, 0, 0, W, H, 1.5);
+    const sx = W * .8, sy = H * .3, r = W * .085;
+    if (N) { const g = c.createRadialGradient(sx, sy, r * .5, sx, sy, r * 3); g.addColorStop(0, 'rgba(233,226,201,.4)'); g.addColorStop(1, 'rgba(233,226,201,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, r * 3, 0, 6.283); c.fill(); c.fillStyle = 'rgba(238,232,210,.95)'; c.beginPath(); c.arc(sx, sy, r * .8, 0, 6.283); c.fill(); }
+    else { const g = c.createRadialGradient(sx, sy, r * .6, sx, sy, r * 2.6); g.addColorStop(0, 'rgba(224,85,60,.28)'); g.addColorStop(1, 'rgba(224,85,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, r * 2.6, 0, 6.283); c.fill(); c.fillStyle = 'rgba(214,72,48,.78)'; c.beginPath(); c.arc(sx, sy, r, 0, 6.283); c.fill(); }
+    const hg = c.createLinearGradient(0, H * .65, 0, H); hg.addColorStop(0, N ? 'rgba(20,28,52,.6)' : 'rgba(90,105,150,.26)'); hg.addColorStop(1, N ? 'rgba(20,28,52,0)' : 'rgba(90,105,150,0)'); c.fillStyle = hg; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * .78); c.quadraticCurveTo(W * .25, H * .66, W * .5, H * .82); c.quadraticCurveTo(W * .78, H * .68, W, H * .8); c.lineTo(W, H); c.fill();
+    const tx = W * .14, ty = H * .94, th = H * .2; c.strokeStyle = N ? 'rgba(190,80,64,.7)' : 'rgba(181,65,45,.85)'; c.fillStyle = c.strokeStyle; c.lineWidth = 3; c.beginPath(); c.moveTo(tx - th * .5, ty); c.lineTo(tx - th * .5, ty - th); c.moveTo(tx + th * .5, ty); c.lineTo(tx + th * .5, ty - th); c.stroke(); c.fillRect(tx - th * .72, ty - th * 1.08, th * 1.44, th * .12); c.fillRect(tx - th * .6, ty - th * .82, th * 1.2, th * .08);
+    const L = { b: place(hB, 0, 0, W, H, 1.5), f: place(hF, 0, 0, W, H, 1.5), pts: homePts, off: [0, 0] };
+    branch(L, rng(23), W * .3, H * 1.04, -Math.PI / 2 + .26, H * .21, Math.max(8, W * .024), 9, pal, false);
+    branch(L, rng(37), W * .92, H * 1.04, -Math.PI / 2 - .34, H * .15, Math.max(6, W * .016), 8, pal, false);
+    hB.style.transformOrigin = hF.style.transformOrigin = `${W * .3}px ${H * 1.04}px`;
+  }
+  function all() { drawDesk(); drawWM(); drawHomeTree(); }
   let tmo; addEventListener('resize', () => { clearTimeout(tmo); tmo = setTimeout(all, 160); });
   new MutationObserver(() => all()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-night', 'data-theme'] });
   all();
@@ -91,6 +109,7 @@
   function visiblePoints() {
     const out = [], mr = main.getBoundingClientRect(), W = innerWidth, H = innerHeight;
     for (const p of canopy) { if (p[0] > mr.left && p[0] < mr.right && p[1] > mr.top && p[1] < mr.bottom) continue; if (p[0] < -20 || p[0] > W + 20 || p[1] < -20 || p[1] > H + 20) continue; out.push(p); }
+    if (ht.clientWidth && getComputedStyle(ht).display !== 'none') { const r = hB.getBoundingClientRect(); if (r.width && r.bottom > 0 && r.top < H) homePts.forEach(p => { const x = r.left + p[0] * r.width / ht.clientWidth, y = r.top + p[1] * r.height / ht.clientHeight; if (x > 0 && x < W && y > 0 && y < H) out.push([x, y]); }); }
     [[wA, wmPts.a, 580, 430], [wB, wmPts.b, 470, 350]].forEach(([cv, pts, cw, ch]) => {
       const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > H) return;
       pts.forEach(p => { const x = r.left + p[0] * r.width / cw, y = r.top + p[1] * r.height / ch; if (x > 0 && x < W && y > 0 && y < H) out.push([x, y]); });
@@ -140,7 +159,7 @@
   let last = 0;
   (function loop(ts) {
     requestAnimationFrame(loop); if (document.hidden || document.documentElement.dataset.trees === 'off') { last = ts; return; }
-    if (reduce) { [rB, rF, lB, lF, wA, wB].forEach(e => { if (e.style.transform) e.style.transform = ''; }); last = ts; return; }
+    if (reduce) { [rB, rF, lB, lF, wA, wB, hB, hF].forEach(e => { if (e.style.transform) e.style.transform = ''; }); last = ts; return; }
     const dt = Math.min(.05, (ts - last) / 1000 || .016); last = ts;
     sp.v += (-16 * sp.x - 2.2 * sp.v) * dt; sp.x += sp.v * dt;
     const t = ts / 1000; w = wind(t); const a = w * .95 + sp.x, f = (n, d) => n.toFixed(d);
@@ -148,6 +167,8 @@
     rF.style.transform = `translateX(${f(w * 2.6 + Math.sin(t * 2.3) * 1.3 + sp.x * 2.4, 2)}px) rotate(${f(a * 1.05 + Math.sin(t * 1.9) * .35, 3)}deg)`;
     lB.style.transform = `rotate(${f(-w * .95 * .9 + sp.x * .9, 3)}deg)`;
     lF.style.transform = `translateX(${f(w * 2 + Math.sin(t * 2.1 + 1) * 1.1 + sp.x * 2, 2)}px) rotate(${f(-w * .95 * .9 + sp.x * 1.15 + Math.sin(t * 1.7 + 2) * .35, 3)}deg)`;
+    hB.style.transform = `rotate(${f(a * .85, 3)}deg)`;
+    hF.style.transform = `translateX(${f(w * 2.2 + Math.sin(t * 2.2 + .5) * 1.1 + sp.x * 2, 2)}px) rotate(${f(a * 1.1 + Math.sin(t * 1.8) * .4, 3)}deg)`;
     wA.style.transform = `rotate(${f(w * .7 + Math.sin(t * 1.4) * .25 + sp.x * 1.1, 3)}deg)`;
     wB.style.transform = `rotate(${f(-w * .7 + Math.sin(t * 1.2 + 1) * .25 + sp.x * 1.1, 3)}deg)`;
   })(0);
