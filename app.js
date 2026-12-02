@@ -13,7 +13,7 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { v: 3, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', motion: 'full', contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
+    settings: { v: 3, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', motion: 'full', contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, deco: true, pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
@@ -110,7 +110,7 @@
   const mq = matchMedia('(prefers-color-scheme:dark)');
   function isNight() { const t = D.settings.theme; return t === 'dark' || (t === 'auto' && mq.matches); }
   function applyTheme() {
-    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.motion === 'reduced' ? 'reduce' : st.motion === 'device' ? 'device' : 'full'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
+    const h = document.documentElement, st = D.settings; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.motion === 'reduced' ? 'reduce' : st.motion === 'device' ? 'device' : 'full'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'deco', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
     if (n) h.setAttribute('data-night', ''); else h.removeAttribute('data-night');
     BG.setNight(n); $('meta[name=theme-color]').content = n ? '#0e1523' : '#1c273f';
   }
@@ -207,21 +207,39 @@
   })();
 
   /* ================= start sheet ================= */
-  let sheetMode = null, sheetFmt = 'classic', sheetLvl = 1;
-  function openSheet(id) { sheetMode = id; sheetFmt = 'classic'; sheetLvl = lvl(id); drawSheet(); $('#sheet').hidden = false; }
+  let sheetMode = null, sheetFmt = 'classic', sheetLvl = 1, sheetT = { r: 0, q: -1, p: 1 };
+  const ROUND_OPTS = [[0, 'None'], [60, '1 min'], [120, '2 min'], [180, '3 min'], [300, '5 min'], [600, '10 min']];
+  const Q_OPTS = [[-1, 'Default'], [0, 'Off'], [5, '5s'], [10, '10s'], [15, '15s'], [20, '20s'], [30, '30s'], [45, '45s'], [60, '60s']];
+  const SPR_OPTS = [[30, '30s'], [60, '60s'], [90, '90s'], [120, '2 min'], [180, '3 min'], [300, '5 min']];
+  const PACE_OPTS = [[1.5, 'Relaxed'], [1, 'Normal'], [.7, 'Fast'], [.5, 'Blitz']];
+  function openSheet(id) { sheetMode = id; sheetFmt = 'classic'; sheetLvl = lvl(id); const sv = (D.timers || {})[id]; sheetT = Object.assign({ r: 0, q: -1, p: 1, s: D.settings.sprint || 60 }, sv || {}); drawSheet(); $('#sheet').hidden = false; }
   function drawSheet() {
     const m = BY[sheetMode], cu = CUSTOM.has(sheetMode) || sheetMode === 'sumo', st = D.stats[sheetMode];
     $('#sheetBody').innerHTML = `<h2><span class="ico">${m.i}</span>${m.n}</h2><p class="muted">${m.d}</p>
       <div class="howto"><b>How to play</b>${m.how}</div><p class="sm"><b>Why it helps:</b> ${m.s}</p>
       <div class="sec" style="margin:16px 0"><b>Start level</b><div class="stepper"><button data-l="-1" aria-label="Easier">−</button><b class="lvnum">${sheetLvl}</b><button data-l="1" aria-label="Harder">+</button><span class="muted sm">Stage: <b>${stageOf(sheetLvl)}</b> · ${D.settings.adapt ? 'adapts as you play' : 'fixed level'}${st ? ' · best: ' + st.best + ' pts' : ''}</span></div></div>
+      ${timerSec()}
       ${cu ? '' : `<div class="sec" style="margin:16px 0"><b>Format</b><div class="fmts">${FORMATS.map(f => `<button class="fmt${f.id === sheetFmt ? ' on' : ''}" data-f="${f.id}"><b>${f.n}</b><small>${f.d}</small></button>`).join('')}</div></div>`}
       <div class="row" style="margin-top:14px"><button class="btn big" id="shGo" style="flex:1">Start</button><button class="btn ghost big" data-x>Cancel</button></div>`;
   }
+  function timerSec() {
+    const chip = (k, arr, cur) => `<div class="tchips">${arr.map(([v, n]) => `<button class="tchip${v === cur ? ' on' : ''}" data-t="${k}" data-v="${v}">${n}</button>`).join('')}</div>`;
+    const sm = sheetMode, std = !CUSTOM.has(sm) && sm !== 'sumo';
+    let h = `<div class="sec" style="margin:16px 0"><b>Timer</b> <span class="muted sm">choose your own clock</span>`;
+    if (sm === 'sumo') h += `<div class="tsub">Bout pace (time to answer)</div>${chip('p', PACE_OPTS, sheetT.p)}`;
+    else {
+      if (std && sheetFmt === 'sprint') h += `<div class="tsub">Sprint length</div>${chip('s', SPR_OPTS, sheetT.s)}`;
+      else h += `<div class="tsub">Round timer (whole session)</div>${chip('r', ROUND_OPTS, sheetT.r)}`;
+      if (std && sheetFmt !== 'sprint') h += `<div class="tsub">Time per question</div>${chip('q', Q_OPTS, sheetT.q)}`;
+    }
+    return h + '</div>';
+  }
   $('#sheet').addEventListener('click', e => {
+    const tc = e.target.closest('[data-t]'); if (tc) { sheetT[tc.dataset.t] = +tc.dataset.v; sfx('key'); drawSheet(); return; }
     if (e.target.id === 'sheet' || e.target.closest('[data-x]')) { $('#sheet').hidden = true; return; }
     const l = e.target.closest('[data-l]'); if (l) { sheetLvl = clamp(sheetLvl + +l.dataset.l, 1, 10); sfx('key'); drawSheet(); return; }
     const f = e.target.closest('[data-f]'); if (f) { sheetFmt = f.dataset.f; sfx('click'); drawSheet(); return; }
-    if (e.target.closest('#shGo')) { $('#sheet').hidden = true; begin({ mode: sheetMode, fmt: sheetFmt, level: sheetLvl }); }
+    if (e.target.closest('#shGo')) { $('#sheet').hidden = true; D.timers = D.timers || {}; D.timers[sheetMode] = Object.assign({}, sheetT); save(); begin({ mode: sheetMode, fmt: sheetFmt, level: sheetLvl, t: Object.assign({}, sheetT) }); }
   });
 
   /* ================= soroban ================= */
@@ -255,14 +273,15 @@
     if (S) { clearInterval(S.iv); S.tms.forEach(clearTimeout); }
     const st = D.settings, f = o.fmt;
     S = { mode: o.mode, fmt: f, wk: !!o.wk, level: o.level, startLevel: o.level, i: 0, ok: 0, score: 0, streak: 0, best: 0, lives: f === 'survival' ? (D.settings.lives || 3) : 0, log: [], recent: [], tms: [], t0: performance.now(), over: false, pd: [],
-      total: f === 'sprint' ? st.sprint : 0, count: f === 'sprint' || f === 'survival' ? Infinity : f === 'workout' ? 5 : (st.count || Infinity),
-      perQ: f === 'classic' || f === 'workout' ? st.perQ : 0, ups: 0, cfg: o };
+      total: f === 'sprint' ? ((o.t && o.t.s) || st.sprint) : (o.t && o.t.r) || 0, count: f === 'sprint' || f === 'survival' ? Infinity : f === 'workout' ? 5 : (st.count || Infinity),
+      perQ: f === 'classic' || f === 'workout' ? (o.t && o.t.q >= 0 ? o.t.q : st.perQ) : 0, ups: 0, cfg: o };
+    if (f === 'survival' && o.t && o.t.q > 0) S.survQ = o.t.q;
     show('play'); history.replaceState(null, '', location.pathname + location.search);
     $('#pTitle').textContent = BY[o.mode].n + (f === 'workout' ? ` · ${W.idx + 1}/5` : '');
-    S.iv = setInterval(tick, 100); $('#tbar').classList.toggle('nb', CUSTOM.has(o.mode)); $('#pDots').innerHTML = '';
+    S.iv = setInterval(tick, 100); $('#tbar').classList.toggle('nb', CUSTOM.has(o.mode) && !S.total); $('#pDots').innerHTML = '';
     $('#sumoWrap').hidden = true; $('#sumoWrap').innerHTML = ''; document.body.classList.toggle('sumo-on', o.mode === 'sumo');
     if (o.mode === 'katana') return katanaStart();
-    if (o.mode === 'sumo') { S.count = Infinity; S.perQ = 0; S.total = 0; return sumoStart(); }
+    if (o.mode === 'sumo') { S.count = Infinity; S.perQ = 0; S.total = 0; S.pace = (o.t && o.t.p) || 1; return sumoStart(); }
     if (o.mode === 'nback') return nbStart();
     if (o.mode === 'focus') return focusStart();
     if (o.mode === 'karuta') return karutaStart();
@@ -285,11 +304,11 @@
     const now = performance.now();
     if (S.sumo) return sumoTick(now);
     if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `${Math.max(0, Math.ceil(rem))}s left · Lv ${S.level} ${stageOf(S.level)}`; if (rem <= 0) return end(); }
-    else if (S.inputting && !S.locked && S.qLimit) {
-      const rem = S.qLimit - (now - S.qStart) / 1000; setBar(rem / S.qLimit, rem < S.qLimit * .3);
+    if (S.inputting && !S.locked && S.qLimit && S.mode !== 'sumo') {
+      const rem = S.qLimit - (now - S.qStart) / 1000; if (!S.total) setBar(rem / S.qLimit, rem < S.qLimit * .3);
       if (rem < 3 && Math.ceil(rem) !== S.lastTick) { S.lastTick = Math.ceil(rem); if (D.settings.tickSnd !== false) sfx('tick'); }
       if (rem <= 0) resolve(false, 'time up');
-    } else if (!S.qLimit && !CUSTOM.has(S.mode) && S.count !== Infinity) setBar(1 - S.i / S.count, false);
+    } else if (!S.total && !S.qLimit && !CUSTOM.has(S.mode) && S.count !== Infinity) setBar(1 - S.i / S.count, false);
   }
   function nextQ() {
     if (S.over) return;
@@ -299,7 +318,7 @@
     else q = MM.gen(S.sumo ? sumoPick() : S.mode, S.level);
     S.q = q; S.qid = (S.qid || 0) + 1; S.locked = false; S.inputting = false; S.buf = ''; S.tok = []; S.lastTick = 0; document.dispatchEvent(new Event('mm:q'));
     if (q.kind === 'soroban') S.sor = Array.from({ length: q.rods }, () => ({ h: 0, e: 0 }));
-    S.qLimit = S.fmt === 'survival' ? Math.max(5, Math.round(q.par * 2)) : S.perQ;
+    S.qLimit = S.fmt === 'survival' ? (S.survQ || Math.max(5, Math.round(q.par * 2))) : S.perQ;
     hud(); setBar(1, false);
     const tipOn = q.tip && S.mode === 'trick' && D.settings.tips !== false;
     $('#pArea').innerHTML = `<div class="card qcard" id="qc">${q.review ? '<span class="tag">review of a past mistake</span>' : ''}${tipOn ? `<div class="tip">${q.tip}</div>` : ''}<div class="prompt${q.long ? ' long' : ''}${q.tiles ? ' tiles' : ''}" id="qp">${q.prompt}</div>${q.sub ? `<div class="sub">${q.sub}</div>` : ''}${q.soroban ? sorHTML(sorDigits(q.soroban, q.rods), false) : ''}<div id="qx"></div></div><div id="inp"></div>`;
@@ -560,7 +579,7 @@
   function sumoPick() { const L = S.level, pool = ['add', 'mul', 'div']; if (L >= 3) pool.push('mix', 'sq'); if (L >= 5) pool.push('frac', 'alg'); if (L >= 7) pool.push('trick', 'seq'); return pickOne(pool); }
   function sumoBan(html) { const b = $('#sumoBanner'); if (b) b.innerHTML = html ? `<div>${html}</div>` : ''; }
   function sumoStart() {
-    S.sumo = { pos: 0, wins: 0, losses: 0, bout: 1, decided: false, intro: true, last: performance.now(), interval: SUMO_INT[S.level] * 1000 };
+    S.sumo = { pos: 0, wins: 0, losses: 0, bout: 1, decided: false, intro: true, last: performance.now(), interval: SUMO_INT[S.level] * 1000 * (S.pace || 1) };
     $('#pArea').innerHTML = ''; hud();
     const w = $('#sumoWrap'); w.hidden = false;
     w.innerHTML = `${Art.sumoScene()}<div class="sumo-name l">You</div><div class="sumo-name r">${SUMO_RANKS[S.level - 1]}</div><div class="sumo-score" id="sumoScore"></div><div class="sumo-banner" id="sumoBanner"></div>`;
@@ -686,7 +705,7 @@
         ${wkMode && !last ? `<button class="btn big" id="rNext">Next: ${BY[W.segs[W.idx + 1]].n} →</button>` : `<button class="btn big" id="rAgain">Play again</button>`}
         <button class="btn ghost big" id="rHome">Home</button></div></div>
       ${tl}${mistakes.length && !CUSTOM.has(r.mode) ? `<div class="card sec"><h3>Review your mistakes</h3><div class="tblw"><table><tr><th>Question</th><th>You</th><th>Answer</th></tr>${mistakes.map(x => `<tr><td>${x.p}</td><td style="color:var(--bad)">${x.you}</td><td style="color:var(--ok);font-weight:700">${x.ans}</td></tr>`).join('')}</table></div><p class="muted sm">These will come back as spaced "review" questions so they stick.</p></div>` : ''}`;
-    show('result'); sfx(pct >= 65 ? 'win' : 'click'); if (pct >= 85 || last || r.goalDone) BG.confetti(last ? 140 : 80);
+    show('result'); sfx(pct >= 65 ? 'win' : 'click'); if (pct >= 85 || last || r.goalDone) BG.confetti(last ? 140 : 80); document.dispatchEvent(new Event('mm:win'));
     $('#rHome').onclick = () => { W = null; go('home'); };
     const nx = $('#rNext'); if (nx) nx.onclick = () => { W.idx++; const m2 = W.segs[W.idx]; begin({ mode: m2, fmt: 'workout', level: lvl(m2), wk: true }); };
     const ag = $('#rAgain'); if (ag) ag.onclick = () => { W = null; const c = r.cfg; begin({ mode: c.mode, fmt: c.fmt === 'workout' ? 'classic' : c.fmt, level: lvl(c.mode) }); };
@@ -748,7 +767,7 @@
     ['spine', 'Notebook cover', 'cprev', 'c', [['indigo', 'Indigo'], ['matcha', 'Matcha'], ['vermilion', 'Vermilion'], ['charcoal', 'Charcoal']]]
   ];
   const texPicker = () => TEX.map(g => `<div class="tgroup"><b>${g[1]}</b><div class="swgrid">${g[4].map(o => `<button class="swt${D.settings[g[0]] === o[0] ? ' on' : ''}" data-tex="${g[0]}" data-v="${o[0]}" aria-pressed="${D.settings[g[0]] === o[0]}"><i class="${g[2]}" data-${g[3]}="${o[0]}"></i>${o[1]}</button>`).join('')}</div></div>`).join('') + `<div class="tgroup"><b>Paper grain</b><div class="swgrid">${[['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['rich', 'Rich']].map(o => `<button class="swt${D.settings.grain === o[0] ? ' on' : ''}" data-tex="grain" data-v="${o[0]}"><i style="background:var(--t-grain),var(--paper);opacity:${{ off: .25, light: .55, normal: .8, rich: 1 }[o[0]]}"></i>${o[1]}</button>`).join('')}</div></div>`;
-  const DISPLAY = ['size', 'motion', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'pops', 'dots'];
+  const DISPLAY = ['size', 'motion', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'deco', 'pops', 'dots'];
   function renderSettings() {
     const s = D.settings;
     const sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
@@ -784,6 +803,7 @@
     </div>
     <div class="card sec form"><h3>Atmosphere</h3>
       ${sw('petals', 'Falling petals &amp; fireflies', 'Turn off on slower devices to save battery')}
+      ${sw('deco', 'Japanese decorations', 'Paper lanterns, wind chime, koi, paper cranes and fireworks')}
       ${sw('trees', 'Sakura trees &amp; page branch', 'The scenery beside and behind the notebook')}
       ${sw('pops', 'Score pop-ups', 'The floating +points after a correct answer')}
       ${sw('dots', 'Progress dots', 'The row of dots showing your place in a round')}
@@ -869,6 +889,6 @@
     D: () => D, save, toast, sfx, go, openSheet, begin, startWorkout, BY, MODES, today, dkey, streak, weekStart, weekQuestions, checkBadges, checkGoal, lvl, stageOf, fmt, clamp, pickOne, belt, rankOf, SCI,
     registerView: (n, f) => { RENDER[n] = f; }, rerender: () => { if (RENDER[view]) RENDER[view](); }
   };
-  window.__mm = { D: () => D, begin, S: () => S };
+  window.__mm = { D: () => D, begin, S: () => S, openSheet, MODES: typeof MODES !== "undefined" ? MODES : null };
   route();
 })();

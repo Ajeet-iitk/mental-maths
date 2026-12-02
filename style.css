@@ -742,3 +742,45 @@ html{font-size:16px}
 @media (max-height:700px) and (max-width:900px){.keys button,.opb button{min-height:36px;font-size:1.1rem}.qcard{min-height:90px;padding:10px}.homeTree{height:170px}}
 
 html,body{overscroll-behavior-x:none}
+
+/* ================= incense (senko) timer ================= */
+.tbar{height:13px;margin:20px 0 24px;border-radius:7px;background:linear-gradient(#b9b2a3,#d8d2c4);box-shadow:inset 0 1px 2px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.18);overflow:visible}
+.tbar i{border-radius:7px 3px 3px 7px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 2px,transparent 2px 9px),linear-gradient(#a8452f,#6e2a1c 55%,#4a1c12);box-shadow:inset 0 2px 1px rgba(255,170,140,.35)}
+.tbar i.low{background:repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 9px),linear-gradient(#e2492f,#a52a1a 60%,#6e1c10)}
+.tbar::after{width:16px;height:16px;background:radial-gradient(circle,#fff6c8 0 20%,#ffb347 45%,#ff6a1f 75%,transparent 78%);box-shadow:0 0 10px 4px rgba(255,120,40,.65),0 0 26px 10px rgba(255,90,30,.28)}
+.tbar:has(i.low)::after{animation-duration:.25s}
+.tbar .sm{position:absolute;bottom:11px;left:calc(var(--p,1) * 100%);width:30px;height:46px;translate:-50% 0;pointer-events:none}
+.tbar .sm::before,.tbar .sm::after{content:"";position:absolute;left:50%;bottom:0;width:7px;height:7px;border-radius:50%;background:rgba(150,150,150,.4);filter:blur(3px);animation:smoke 3.2s ease-out infinite}
+.tbar .sm::after{animation-delay:1.5s;width:9px;height:9px}
+.tbar.nb::after,.tbar.nb .sm{display:none}
+@keyframes smoke{0%{transform:translate(0,0) scale(.6);opacity:.55}30%{transform:translate(-7px,-14px) scale(1.4)}60%{transform:translate(8px,-28px) scale(2.1)}100%{transform:translate(-4px,-46px) scale(3);opacity:0}}
+:root[data-deco=off] .tbar .sm{display:none}
+.tchips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}.tsub{font-size:.8rem;opacity:.7;margin-top:8px}
+.tchip{border:1.5px solid var(--rule);background:transparent;color:inherit;border-radius:14px;padding:4px 11px;font:inherit;font-size:.85rem;cursor:pointer}
+.tchip.on{background:var(--shu,#b5412d);border-color:var(--shu,#b5412d);color:#fff}
+
+/* ================= traditional decorations ================= */
+.dc-l,.dc-fu{position:fixed;top:0;z-index:4;pointer-events:none;transform-origin:50% 0;animation:swing 5s ease-in-out infinite alternate}
+.dc-l1{left:12px;width:48px}.dc-l2{right:12px;width:48px;animation-delay:-2.2s;animation-duration:6s}
+.dc-l .ln{width:100%;filter:drop-shadow(0 0 14px rgba(255,120,60,.55))}
+.dc-fu{right:84px;width:46px;animation-duration:4s;animation-delay:-1s}
+.dc-fu .cl{transform-origin:35px 80px;animation:swing 2.3s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-4.5deg)}to{transform:rotate(4.5deg)}}
+.dc-koi{position:fixed;left:0;right:0;bottom:0;height:70px;z-index:0;pointer-events:none;overflow:hidden;opacity:.5}
+.ki{position:absolute;width:86px;bottom:8px;animation:koi 38s linear infinite;transform:scaleX(-1)}
+.ki.k1{bottom:24px;width:70px;animation-duration:50s;animation-delay:-18s}.ki.k2{bottom:2px;width:60px;animation-duration:44s;animation-delay:-30s}
+.ki .tl{transform-origin:20px 25px;animation:tail .8s ease-in-out infinite alternate}
+@keyframes koi{from{left:-120px}to{left:calc(100% + 60px)}}
+@keyframes tail{from{transform:scaleY(.8) skewY(-8deg)}to{transform:scaleY(1.1) skewY(8deg)}}
+.dc-crane{position:fixed;left:-70px;width:52px;z-index:3;pointer-events:none;animation:crane 20s linear forwards;opacity:.9;filter:drop-shadow(0 3px 3px rgba(0,0,0,.25))}
+@keyframes crane{0%{transform:translate(0,0) rotate(8deg)}25%{transform:translate(28vw,-30px) rotate(-6deg)}50%{transform:translate(55vw,16px) rotate(7deg)}75%{transform:translate(82vw,-24px) rotate(-5deg)}100%{transform:translate(calc(100vw + 120px),10px) rotate(6deg)}}
+#hanabi{position:fixed;inset:0;z-index:50;pointer-events:none}
+/* seigaiha wave rule under section headings */
+.cat h2::after{content:"";display:block;height:12px;margin-top:6px;background:radial-gradient(circle at 50% 100%,transparent 4px,rgba(60,90,140,.38) 4.5px 5.5px,transparent 6px) 0 0/16px 12px repeat-x;opacity:.75;animation:wave 9s linear infinite}
+@keyframes wave{to{background-position:64px 0}}
+:root[data-deco=off] .dc-l,:root[data-deco=off] .dc-fu,:root[data-deco=off] .dc-koi,:root[data-deco=off] .dc-crane,:root[data-deco=off] #hanabi,:root[data-deco=off] .cat h2::after{display:none}
+:root[data-motion=reduce] .dc-l,:root[data-motion=reduce] .dc-fu,:root[data-motion=reduce] .ki,:root[data-motion=reduce] .dc-fu .cl{animation:none}
+@media (max-width:900px){.dc-l,.dc-fu{display:none}.dc-koi{height:50px}.dc-l1{display:block;left:2px;width:30px;opacity:.9}}
+@media (max-width:1100px) and (min-width:901px){.dc-fu{display:none}}
+.dc-l{top:56px}.dc-l1{left:4px;width:40px}.dc-l2{right:4px;width:40px}
+@media (max-width:900px){.dc-l1{top:50px}}
