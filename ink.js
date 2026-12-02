@@ -50,6 +50,16 @@
     const t = performance.now(); if (t - lastDust < 38) return; lastDust = t;
     for (let k = 0; k < 2; k++) { const d = document.createElement('i'); d.className = 'dust'; d.style.left = (e.clientX + (Math.random() - .5) * 40) + 'px'; d.style.top = (e.clientY + (Math.random() - .5) * 20) + 'px'; d.style.setProperty('--dx', (Math.random() * 44 - 22) + 'px'); d.style.setProperty('--dy', (Math.random() * 34 - 6) + 'px'); document.body.appendChild(d); setTimeout(() => d.remove(), 800); }
   }
+  /* felt-tip pen sound: plays only while the pencil is actually moving across the paper, stops when it pauses or lifts */
+  let penEl = null, penIdle = 0, penOn = false;
+  function penVol() { try { const s = window.__mm.D().settings; return s.sound === false ? 0 : Math.min(1, (s.sfx === undefined ? .7 : s.sfx) * .9); } catch (e) { return .6; } }
+  function penMove() {
+    if (!penEl) { penEl = new Audio('audio/pen.mp3'); penEl.loop = true; penEl.preload = 'auto'; }
+    const v = penVol(); if (!v) return; penEl.volume = v;
+    if (!penOn) { penOn = true; try { if (penEl.duration > 1) penEl.currentTime = Math.random() * (penEl.duration - .6); } catch (e) { } const r = penEl.play(); if (r && r.catch) r.catch(() => { penOn = false; }); }
+    clearTimeout(penIdle); penIdle = setTimeout(penStop, 110);
+  }
+  function penStop() { clearTimeout(penIdle); if (penEl && penOn) { penOn = false; const e = penEl; let k = 5; const f = setInterval(() => { e.volume = Math.max(0, e.volume * .55); if (--k <= 0 || penOn) { clearInterval(f); if (!penOn) e.pause(); } }, 25); } }
   addEventListener('pointerdown', e => {
     if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (e.pointerType === 'touch' && !drawMode) return;
@@ -63,9 +73,10 @@
     if (!cur) return;
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     (evs.length ? evs : [e]).forEach(ev => { cur.p.push(pt(ev)); seg(cur, cur.p.length - 1); });
+    if (cur.t === 'p') penMove();
     if (cur.t === 'd') { dust(e); const n = performance.now(); if (window.MMApp && n - lastSwish > 520) { lastSwish = n; MMApp.sfx('wipe'); } }
   }, { passive: true });
-  const stop = () => { if (!cur) return; cur = null; document.body.classList.remove('drawing'); ui(); };
+  const stop = () => { if (!cur) return; penStop(); cur = null; document.body.classList.remove('drawing'); ui(); };
   addEventListener('pointerup', stop); addEventListener('pointercancel', stop);
   addEventListener('scroll', sched, { passive: true }); addEventListener('resize', size);
   document.addEventListener('selectstart', e => { if (cur) e.preventDefault(); });
