@@ -879,3 +879,21 @@ main{transition:background-color .8s}
 .tclk.low{border-color:var(--shu);background:color-mix(in srgb,var(--shu) 12%,var(--card))}.tclk.low b{color:var(--shu);animation:pulseT .5s ease-in-out infinite alternate}
 @keyframes pulseT{to{scale:1.12}}
 @media (max-width:900px){.trow{gap:8px}.tclk{min-width:50px;padding:2px 6px 3px}.tclk b{font-size:1.05rem}}
+
+/* ===== question and keypad side by side on wide / landscape screens (no scrolling) ===== */
+@media (min-width:820px),(orientation:landscape) and (min-width:600px){
+  #v-play{max-width:1000px}
+  #pArea:has(#inp .keys),#pArea:has(#inp .opb){display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,340px);gap:0 22px;align-items:start}
+  #pArea:has(#inp .keys)>*,#pArea:has(#inp .opb)>*{grid-column:1}
+  #pArea:has(#inp .keys)>#inp,#pArea:has(#inp .opb)>#inp{grid-column:2;grid-row:1 / span 5;margin-top:0}
+  #pArea:has(#inp .keys) .qcard,#pArea:has(#inp .opb) .qcard{min-height:240px}
+  #pArea:has(#inp .keys) .keys,#pArea:has(#inp .opb) .opb{max-width:none}
+  #pArea:has(#inp .keys) .disp,#pArea:has(#inp .opb) .disp{margin-top:0;max-width:none}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .keys button,.opb button{min-height:34px!important;font-size:1rem!important}.qcard{min-height:150px!important}
+}
+@media (orientation:landscape) and (max-height:560px){
+  .tbar{margin:6px 0 8px!important}#pDots{display:none}.keys{gap:4px!important}.keys .wide{min-height:30px!important}.disp{min-height:34px!important;margin:0 0 5px!important;font-size:1.2rem!important}
+  main{padding-top:6px!important}.ptop{gap:6px}
+}
