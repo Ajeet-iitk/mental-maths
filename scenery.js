@@ -5,9 +5,14 @@
   let reduce = window.MMMotion ? MMMotion() : matchMedia('(prefers-reduced-motion:reduce)').matches; document.addEventListener('mm:prefs', () => { reduce = window.MMMotion ? MMMotion() : reduce; });
   const night = () => document.documentElement.hasAttribute('data-night');
   const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-  const palette = () => night()
-    ? { trunk: '#1b1412', blos: ['#c9a2b8', '#dcbfcf', '#b98aa6', '#e6d3dc', '#a8809a'], a: .85, heart: 'rgba(150,60,90,.7)' }
-    : { trunk: '#3a2820', blos: ['#f6cdd5', '#fbe3e6', '#efb0bf', '#fdf0f0', '#e892a8'], a: .92, heart: 'rgba(190,70,100,.8)' };
+  const season = () => document.documentElement.dataset.season || 'spring';
+  const PAL = {
+    spring: [{ trunk: '#3a2820', blos: ['#f6cdd5', '#fbe3e6', '#efb0bf', '#fdf0f0', '#e892a8'], a: .92, heart: 'rgba(190,70,100,.8)' }, { trunk: '#1b1412', blos: ['#c9a2b8', '#dcbfcf', '#b98aa6', '#e6d3dc', '#a8809a'], a: .85, heart: 'rgba(150,60,90,.7)' }],
+    summer: [{ trunk: '#3a2d22', blos: ['#6fae52', '#86c264', '#58993f', '#9ad276', '#468a38'], a: .93, heart: 'rgba(40,90,40,.7)' }, { trunk: '#1b1612', blos: ['#46703f', '#58854a', '#3a6034', '#6a9a58', '#2f5230'], a: .9, heart: 'rgba(20,50,25,.7)' }],
+    autumn: [{ trunk: '#3a2820', blos: ['#d9482c', '#e8872b', '#c5352a', '#f0b23a', '#b8451f'], a: .94, heart: 'rgba(120,30,20,.7)' }, { trunk: '#1b1412', blos: ['#a3472f', '#b8702c', '#8e3427', '#c0902f', '#7d3a20'], a: .88, heart: 'rgba(80,20,15,.7)' }],
+    winter: [{ trunk: '#3b2f2a', blos: ['#ffffff', '#eef4fa', '#dbe6f1', '#f7fbff'], a: .62, heart: 'rgba(200,215,235,.0)' }, { trunk: '#1d1816', blos: ['#cfd9e8', '#b8c6da', '#dfe7f2'], a: .5, heart: 'rgba(160,180,210,.0)' }]
+  };
+  const palette = () => PAL[season()][night() ? 1 : 0];
 
   /* L = { b: branch ctx, f: blossom ctx, pts?: canopy sample list, off?: [x,y] } */
   function flower(c, R, x, y, r, col, pal) {
@@ -102,6 +107,7 @@
     hB.style.transformOrigin = hF.style.transformOrigin = `${W * .3}px ${H * 1.04}px`;
   }
   function all() { drawDesk(); drawWM(); drawHomeTree(); }
+  let lastSeason = season(); document.addEventListener('mm:prefs', () => { if (season() !== lastSeason) { lastSeason = season(); all(); } });
   let tmo; addEventListener('resize', () => { clearTimeout(tmo); tmo = setTimeout(all, 160); });
   new MutationObserver(() => all()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-night', 'data-theme'] });
   all();

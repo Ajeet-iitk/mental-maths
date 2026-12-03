@@ -7,9 +7,11 @@
   const rnd = (a, b) => a + Math.random() * (b - a);
   let W, H, dpr, petals = [], flies = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;
   const PINK = ['#efc6cc', '#f3d6d9', '#e8b3bb', '#f6e1e1'];
+  const FALL = { spring: [PINK, '#ead7e0'], summer: [['#7fb85a', '#98cb70', '#6aa84c'], '#4f7a47'], autumn: [['#d9482c', '#e8872b', '#c5352a', '#f0b23a'], '#a85a34'], winter: [['#ffffff', '#f2f7fc', '#e3ecf6'], '#dfe8f4'] };
+  const sea = () => document.documentElement.dataset.season || 'spring';
 
   function petal(any, x, y) {
-    return { x: x ?? rnd(0, W), y: y ?? (any ? rnd(-20, H) : rnd(-60, -10)), s: rnd(6, 12), vy: rnd(.22, .55), ph: rnd(0, 6.28), sp: rnd(.7, 1.5), r: rnd(0, 6.28), vr: rnd(-.015, .015), a: rnd(.55, .9), c: PINK[(Math.random() * PINK.length) | 0] };
+    return { x: x ?? rnd(0, W), y: y ?? (any ? rnd(-20, H) : rnd(-60, -10)), s: rnd(6, 12), vy: rnd(.22, .55), ph: rnd(0, 6.28), sp: rnd(.7, 1.5), r: rnd(0, 6.28), vr: rnd(-.015, .015), a: rnd(.55, .9), c: (cols => cols[(Math.random() * cols.length) | 0])(FALL[sea()][0]) };
   }
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
@@ -19,7 +21,11 @@
   }
   function drawPetal(p, alpha) {
     const s = p.s; c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, .55 + .45 * Math.abs(Math.sin(p.ph))); c.globalAlpha = alpha;
-    c.fillStyle = night ? '#ead7e0' : p.c; c.beginPath(); c.moveTo(0, -s * .75);
+    c.fillStyle = night ? FALL[sea()][1] : p.c;
+    const se = sea(); if (se === 'winter') { c.beginPath(); c.arc(0, 0, s * .32, 0, 6.283); c.fill(); c.restore(); return; }
+    if (se === 'autumn') { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * .6283 - 1.5708, rr = k % 2 ? s * .45 : s * 1.05; c.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); } c.closePath(); c.fill(); c.restore(); return; }
+    if (se === 'summer') { c.beginPath(); c.ellipse(0, 0, s * .45, s, 0, 0, 6.283); c.fill(); c.restore(); return; }
+    c.beginPath(); c.moveTo(0, -s * .75);
     c.bezierCurveTo(s * .25, -s * 1.1, s, -s * .6, s * .7, s * .25); c.bezierCurveTo(s * .5, s * .85, 0, s, 0, s);
     c.bezierCurveTo(0, s, -s * .5, s * .85, -s * .7, s * .25); c.bezierCurveTo(-s, -s * .6, -s * .25, -s * 1.1, 0, -s * .75); c.fill(); c.restore();
   }
@@ -44,7 +50,7 @@
       }
       drawPetal(p, p.a * (night ? .5 : .75) * calm);
     }
-    if (night) {
+    if (night || sea() === 'summer') {
       for (const f of flies) {
         if (!reduce) { f.ph += dt * .002 * f.sp; f.x += f.vx * dt * .06 + Math.sin(f.ph) * .25 + wind * .15; f.y += f.vy * dt * .06 + Math.cos(f.ph * .7) * .2; if (f.x < -10) f.x = W + 10; if (f.x > W + 10) f.x = -10; if (f.y < -10) f.y = H + 10; if (f.y > H + 10) f.y = -10; }
         const a = (.25 + .75 * Math.max(0, Math.sin(f.ph * 1.7))) * calm, g = c.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 6);

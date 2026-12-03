@@ -844,3 +844,23 @@ html,body{overscroll-behavior-x:none}
 .ar-side{white-space:nowrap;font-size:clamp(.82rem,3.7vw,1.2rem);bottom:8px}
 .ar-side b{padding:4px 7px}
 .ar-blk{width:max-content;min-width:130px;max-width:96%}
+
+/* ================= four seasons: paper tint & seasonal ornaments ================= */
+:root[data-season=summer][data-paper=washi]:not([data-night]){--paper:#eef0da;--paper2:#dde4bd;--card:#f6f7e6}
+:root[data-season=autumn][data-paper=washi]:not([data-night]){--paper:#f3e2c2;--paper2:#e8cc98;--card:#f9ecd0;--shu:#b23a22}
+:root[data-season=winter][data-paper=washi]:not([data-night]){--paper:#eef1f4;--paper2:#dbe3ec;--card:#f8fafc}
+:root[data-season=summer][data-night]{--paper:#26302a;--paper2:#1b231e;--card:#2e3a32}
+:root[data-season=autumn][data-night]{--paper:#2d2520;--paper2:#201915;--card:#382d26;--shu:#df6a3f}
+:root[data-season=winter][data-night]{--paper:#252b34;--paper2:#1a1f27;--card:#2d3540}
+main{transition:background-color .8s}
+.dc-fest,.dc-ishi{position:fixed;pointer-events:none;display:none}
+.dc-fest{left:0;right:0;top:46px;height:60px;z-index:3}.dc-fest svg{width:100%;height:100%}
+.dc-fest .fl{transform-box:fill-box;transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,160,60,.7))}
+.dc-ishi{left:6px;bottom:44px;width:64px;z-index:4}
+.dc-ishi .gl{animation:glow 2.6s ease-in-out infinite alternate}
+@keyframes glow{from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 8px #ffc860)}}
+:root[data-season=summer] .dc-fest{display:block}:root[data-season=winter] .dc-ishi{display:block}
+:root[data-deco=off] .dc-fest,:root[data-deco=off] .dc-ishi{display:none!important}
+:root[data-season=winter] .dc-l{filter:hue-rotate(0deg)}
+:root[data-season=summer] .dc-l{display:none}
+@media (max-width:900px){.dc-fest{top:50px;height:42px;opacity:.9}.dc-ishi{width:46px;bottom:150px;left:2px}}

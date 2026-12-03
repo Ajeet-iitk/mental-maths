@@ -115,3 +115,11 @@ MIT: free to use, modify and share.
 - **Daruma Tower Drop**: solve the bottom block to knock it out. New blocks keep arriving, and mistakes let the tower grow until it collapses.
 - **Tenbin Balance**: two calculations sit on a balance. Is the left heavier, equal or lighter? Quantity-comparison practice at exam speed.
 - On phones, a floating pencil button on every screen turns on rough work, with pencil, duster, undo, clear and done controls.
+
+## Four seasons
+The whole notebook follows the calendar (or pick a season in Settings → Season):
+- **Spring:** pink sakura and falling petals.
+- **Summer:** green leaves, fireflies, a string of festival lanterns across the top and occasional hanabi fireworks.
+- **Autumn:** maple trees with falling red and gold leaves, and warm gold paper.
+- **Winter:** snow-covered branches, drifting snow, a glowing stone snow-lantern, and cool pale paper.
+The paper tint applies to the default washi paper; a paper you choose yourself is left untouched.

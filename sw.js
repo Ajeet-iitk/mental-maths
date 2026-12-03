@@ -1,4 +1,4 @@
-const V = 'mm-v15';
+const V = 'mm-v16';
 const FILES = ['./', 'index.html', 'style.css', 'fonts.css', 'fonts/ShipporiMincho-800.woff2', 'fonts/ShipporiMincho-500.woff2', 'fonts/ZenKakuGothicNew-400.woff2', 'fonts/ZenKakuGothicNew-700.woff2', 'fonts/KleeOne-400.woff2', 'fonts/KleeOne-600.woff2', 'gen.js', 'audio.js', 'bg.js', 'arts.js', 'app.js', 'dojo.js', 'fx.js', 'scenery.js', 'ink.js', 'deco.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())); });
