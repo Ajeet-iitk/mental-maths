@@ -113,7 +113,7 @@
   const mq = matchMedia('(prefers-color-scheme:dark)');
   function isNight() { const t = D.settings.theme; return t === 'dark' || (t === 'auto' && mq.matches); }
   function applyTheme() {
-    const h = document.documentElement, st = D.settings; h.dataset.season = (st.season && st.season !== 'auto') ? st.season : (m => m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter')(new Date().getMonth()); h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.motion === 'reduced' ? 'reduce' : st.motion === 'device' ? 'device' : 'full'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'deco', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
+    const h = document.documentElement, st = D.settings; h.dataset.season = (st.season && st.season !== 'auto') ? st.season : (m => m >= 2 && m <= 4 ? 'spring' : m >= 5 && m <= 7 ? 'summer' : m >= 8 && m <= 10 ? 'autumn' : 'winter')(new Date().getMonth()); h.dataset.petalamt = st.petalAmt || 100; h.dataset.theme = st.theme; ['paper', 'lines', 'desk', 'spine', 'grain', 'size', 'keys'].forEach(k => { h.dataset[k] = st[k]; }); h.dataset.motion = st.motion === 'reduced' ? 'reduce' : st.motion === 'device' ? 'device' : 'full'; ['contrast', 'cb', 'plain', 'petals', 'trees', 'deco', 'pops', 'dots'].forEach(k => { h.dataset[k] = st[k] ? 'on' : 'off'; }); const n = isNight(); document.dispatchEvent(new Event('mm:prefs'));
     if (n) h.setAttribute('data-night', ''); else h.removeAttribute('data-night');
     BG.setNight(n); $('meta[name=theme-color]').content = n ? '#0e1523' : '#1c273f';
   }
@@ -838,7 +838,7 @@
     ['spine', 'Notebook cover', 'cprev', 'c', [['indigo', 'Indigo'], ['matcha', 'Matcha'], ['vermilion', 'Vermilion'], ['charcoal', 'Charcoal']]]
   ];
   const texPicker = () => TEX.map(g => `<div class="tgroup"><b>${g[1]}</b><div class="swgrid">${g[4].map(o => `<button class="swt${D.settings[g[0]] === o[0] ? ' on' : ''}" data-tex="${g[0]}" data-v="${o[0]}" aria-pressed="${D.settings[g[0]] === o[0]}"><i class="${g[2]}" data-${g[3]}="${o[0]}"></i>${o[1]}</button>`).join('')}</div></div>`).join('') + `<div class="tgroup"><b>Paper grain</b><div class="swgrid">${[['off', 'Off'], ['light', 'Light'], ['normal', 'Normal'], ['rich', 'Rich']].map(o => `<button class="swt${D.settings.grain === o[0] ? ' on' : ''}" data-tex="grain" data-v="${o[0]}"><i style="background:var(--t-grain),var(--paper);opacity:${{ off: .25, light: .55, normal: .8, rich: 1 }[o[0]]}"></i>${o[1]}</button>`).join('')}</div></div>`;
-  const DISPLAY = ['size', 'motion', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'deco', 'season', 'pops', 'dots'];
+  const DISPLAY = ['size', 'motion', 'contrast', 'cb', 'plain', 'keys', 'petals', 'trees', 'deco', 'season', 'petalAmt', 'pops', 'dots'];
   function renderSettings() {
     const s = D.settings;
     const sel = (k, opts) => `<select data-s="${k}">${opts.map(o => `<option value="${o[0]}"${String(s[k]) === String(o[0]) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`;
@@ -878,6 +878,7 @@
     </div>
     <div class="card sec form"><h3>Atmosphere</h3>
       ${sw('petals', 'Falling petals &amp; fireflies', 'Turn off on slower devices to save battery')}
+      <div id="petalAmtRow" ${s.petals === false ? 'hidden' : ''}>${fld('Amount of falling petals', 'Fewer is calmer and lighter on battery; more makes a petal storm. Also sets leaves in summer and autumn, and snow in winter', `<input class="rng" type="range" min="10" max="300" step="10" data-s="petalAmt" value="${s.petalAmt || 100}" aria-label="Amount of falling petals">`)}</div>
       ${dd('season', 'Season', 'Auto follows the calendar: blossoms in spring, fireflies and a festival in summer, maple leaves in autumn, snow in winter', [['auto', 'Follow the calendar (default)'], ['spring', 'Spring · sakura'], ['summer', 'Summer · festival'], ['autumn', 'Autumn · maple'], ['winter', 'Winter · snow']])}
       ${sw('deco', 'Japanese decorations', 'Paper lanterns, wind chime, koi, paper cranes and fireworks')}
       ${sw('trees', 'Sakura trees &amp; page branch', 'The scenery beside and behind the notebook')}
@@ -897,8 +898,10 @@
     $('#v-settings').onchange = e => {
       const k = e.target.dataset.s; if (!k) return; const el = e.target; s[k] = el.type === 'checkbox' ? el.checked : (isNaN(el.value) ? el.value : +el.value);
       if (k === 'theme') document.startViewTransition && !window.MMMotion() ? document.startViewTransition(applyTheme) : applyTheme(); else if (DISPLAY.includes(k)) applyTheme();
+      if (k === 'petals') { const r = $('#petalAmtRow'); if (r) r.hidden = !s.petals; }
       if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
     };
+    $('#v-settings').addEventListener('input', e => { if (e.target.dataset.s === 'petalAmt') { s.petalAmt = +e.target.value; applyTheme(); save(); } });
     $('#v-settings').addEventListener('click', e => { const b = e.target.closest('[data-tex]'); if (!b) return; s[b.dataset.tex] = b.dataset.v; applyTheme(); save(); sfx('click'); $$('[data-tex="' + b.dataset.tex + '"]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); });
     $('#v-settings').oninput = e => {
       const k = e.target.dataset.vol; if (!k) return; s[k] = e.target.value / 100;

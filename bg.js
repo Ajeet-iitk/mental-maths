@@ -3,7 +3,8 @@
   'use strict';
   const cv = document.getElementById('bg'), c = cv.getContext('2d');
   window.MMMotion = () => { const m = document.documentElement.dataset.motion; return m === 'reduce' || (m === 'device' && matchMedia('(prefers-reduced-motion:reduce)').matches); };
-  let reduce = MMMotion(); document.addEventListener('mm:prefs', () => { reduce = MMMotion(); });
+  const amtF = () => Math.max(.05, (+document.documentElement.dataset.petalamt || 100) / 100); let amt = amtF();
+  let reduce = MMMotion(); document.addEventListener('mm:prefs', () => { reduce = MMMotion(); if (amtF() !== amt) { amt = amtF(); size(); } });
   const rnd = (a, b) => a + Math.random() * (b - a);
   let W, H, dpr, petals = [], flies = [], burst = [], night = true, calm = 1, mx = -999, my = -999, last = 0, wind = 0, tw = 0;
   const PINK = ['#efc6cc', '#f3d6d9', '#e8b3bb', '#f6e1e1'];
@@ -16,7 +17,7 @@
   function size() {
     dpr = Math.min(devicePixelRatio || 1, 1.5); W = innerWidth; H = innerHeight;
     cv.width = W * dpr; cv.height = H * dpr; c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    petals = Array.from({ length: Math.max(8, Math.min(22, Math.round(W * H / 65000))) }, () => petal(true));
+    petals = Array.from({ length: Math.round(Math.max(8, Math.min(22, Math.round(W * H / 65000))) * amt) }, () => petal(true));
     flies = Array.from({ length: Math.max(10, Math.min(26, Math.round(W * H / 55000))) }, () => ({ x: rnd(0, W), y: rnd(0, H), vx: rnd(-.15, .15), vy: rnd(-.1, .1), ph: rnd(0, 6.28), sp: rnd(.5, 1.4), r: rnd(1.6, 3) }));
   }
   function drawPetal(p, alpha) {
@@ -37,7 +38,7 @@
     c.clearRect(0, 0, W, H);
     /* petals shed from the canopies; stronger wind shakes more loose */
     const energy = window.SakuraWind && SakuraWind.energy ? SakuraWind.energy() : 0;
-    if (!reduce && window.SakuraWind && petals.length < 72 + Math.min(130, energy * 70) && Math.random() < (night ? .028 : .07) * (1 + Math.abs(wind) * 2.6 + energy * 3) * calm * dt / 16) {
+    if (!reduce && window.SakuraWind && petals.length < (72 + Math.min(130, energy * 70)) * amt && Math.random() < (night ? .028 : .07) * amt * (1 + Math.abs(wind) * 2.6 + energy * 3) * calm * dt / 16) {
       const e = SakuraWind.emit(); if (e) { const p = petal(false, e.x, e.y); p.e = 1; p.vy = rnd(.12, .38); petals.push(p); }
     }
     for (let i = 0; i < petals.length; i++) {
