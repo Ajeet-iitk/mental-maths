@@ -889,6 +889,7 @@
       if (k === 'theme') document.startViewTransition && !window.MMMotion() ? document.startViewTransition(applyTheme) : applyTheme(); else if (DISPLAY.includes(k)) applyTheme();
       if (k === 'sound') Snd.setVol(null, s.sound ? s.sfx || .7 : 0); save(); sfx('click');
     };
+    $('#v-settings').addEventListener('click', e => { const b = e.target.closest('[data-tex]'); if (!b) return; s[b.dataset.tex] = b.dataset.v; applyTheme(); save(); sfx('click'); $$('[data-tex="' + b.dataset.tex + '"]').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); });
     $('#v-settings').oninput = e => {
       const k = e.target.dataset.vol; if (!k) return; s[k] = e.target.value / 100;
       if (k === 'music') Snd.setVol(s.music, null); else { s.sound = s.sfx > 0; Snd.setVol(null, s.sfx); }
