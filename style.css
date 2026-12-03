@@ -851,18 +851,12 @@ html,body{overscroll-behavior-x:none}
 :root[data-season=autumn][data-paper=washi][data-night]{--paper:#2d2520;--paper2:#201915;--card:#382d26;--shu:#df6a3f}
 :root[data-season=winter][data-paper=washi][data-night]{--paper:#252b34;--paper2:#1a1f27;--card:#2d3540}
 main{transition:background-color .8s}
-.dc-fest,.dc-ishi{position:fixed;pointer-events:none;display:none}
+.dc-fest{position:fixed;pointer-events:none;display:none}
 .dc-fest{left:0;right:0;top:46px;height:60px;z-index:3}.dc-fest svg{width:100%;height:100%}
 .dc-fest .fl{transform-box:fill-box;transform-origin:50% 0;animation:swing 3.4s ease-in-out infinite alternate;filter:drop-shadow(0 0 5px rgba(255,160,60,.7))}
-.dc-ishi{left:6px;bottom:44px;width:64px;z-index:4}
-.dc-ishi .gl{animation:glow 2.6s ease-in-out infinite alternate}
-@keyframes glow{from{opacity:.65}to{opacity:1;filter:drop-shadow(0 0 8px #ffc860)}}
-:root[data-season=summer] .dc-fest{display:block}:root[data-season=winter] .dc-ishi{display:block}
-:root[data-deco=off] .dc-fest,:root[data-deco=off] .dc-ishi{display:none!important}
-:root[data-season=winter] .dc-l{filter:hue-rotate(0deg)}
+:root[data-season=summer] .dc-fest{display:block}:root[data-season=winter] :root[data-deco=off] .dc-fest,:root[data-deco=off] :root[data-season=winter] .dc-l{filter:hue-rotate(0deg)}
 :root[data-season=summer] .dc-l{display:none}
-@media (max-width:900px){.dc-fest{top:50px;height:42px;opacity:.9}.dc-ishi{width:46px;bottom:150px;left:2px}}
-.dockIc{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .15s}
+@media (max-width:900px){.dc-fest{top:50px;height:42px;opacity:.9}.dockIc{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .15s}
 .dockIc:hover{transform:rotate(-8deg) scale(1.06)}.dockIc .dic{width:30px;height:21px}
 .dockIc.on{background:var(--shu);border-color:var(--shu2)}
 .inkrow{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
@@ -898,3 +892,33 @@ main{transition:background-color .8s}
 /* soften the hard canvas edge where the page branch canopy used to be cut off */
 #wm .a{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 26%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 26%);mask-composite:intersect}
 #wm .b{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 26%);-webkit-mask-composite:source-in;mask-image:linear-gradient(270deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 26%);mask-composite:intersect}
+
+/* ===== phones: shorter pages ===== */
+@media (max-width:600px){
+  .homeTree{height:215px;margin-bottom:-22px}
+  .hero .lead{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  h1{font-size:clamp(1.45rem,7vw,1.9rem);line-height:1.15}
+  .wk{padding:12px 10px 12px 50px}.wkTitle{font-size:1.15rem}.wk .muted.sm{display:none}
+  .grid,.exGrid{grid-template-columns:1fr 1fr;gap:16px 9px}
+  .mode{padding:14px 9px 9px;gap:3px;text-align:left}
+  .mode p,.ex p{display:none}
+  .mode .ico{width:30px;height:30px;font-size:.8rem}
+  .mode b,.ex b{font-size:.84rem;line-height:1.2}
+  .mode .pips i{width:6.5px;height:6.5px}.mode .pips{gap:2px}
+  .mode .lv{font-size:.68rem;line-height:1.25}
+  .ex{padding:14px 9px 9px;gap:3px}.ex .tag{display:none}.ex .big{width:30px;height:30px;font-size:.72rem}.ex .go{font-size:.78rem}
+  .cat{margin:14px 0 8px}.cat h2{font-size:.98rem}
+  .ticker{margin-bottom:10px}
+  .card.sec.foldable>:first-child{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
+  .card.sec.foldable>:first-child::after{content:"▾";font-size:.9rem;transition:transform .2s;opacity:.7}
+  .card.sec.foldable.folded>:first-child::after{transform:rotate(-90deg)}
+  .card.sec.foldable.folded>:not(:first-child){display:none}
+  .card.sec.foldable:not(.folded)>:first-child{margin-bottom:8px}
+  .card.sec{padding:11px 11px}
+  .sec{margin:12px 0}
+}
+@media (max-width:600px){
+  .sci{gap:12px;grid-template-columns:1fr}.sci .card{padding:9px 11px}.sci .card p{font-size:.84rem;line-height:1.4;margin:4px 0}
+  .sci .num{width:26px;height:26px;font-size:.8rem}.sci .card h3{font-size:.92rem;gap:8px}
+  .callout{padding:10px 12px;font-size:.88rem}
+}
