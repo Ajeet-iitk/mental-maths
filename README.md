@@ -126,3 +126,7 @@ The paper tint applies to the default washi paper; a paper you choose yourself i
 
 ## Pencil colours & calligraphy
 Settings → Display has **Pencil colour** (graphite, vermilion, indigo, matcha, sakura pink, persimmon, wisteria, gold), **Pen style** (pencil or a broad-nib **calligraphy brush** that is thick on downstrokes and thin on cross-strokes) and **Pen thickness**. The same colour dots and a Brush toggle sit in the rough-work toolbar during a game and in the phone pencil toolbar.
+
+## Speed
+The page loads from two small minified bundles plus one stylesheet (15 requests instead of 24 on a cold load). The scenery, pencil and decorations load after the first paint, fonts are inlined and swapped in, audio loads only when played, and the service worker serves repeat visits instantly from cache while refreshing in the background. On an emulated slow phone (4x CPU, 1.6 Mbps) first paint went from about 2.9 s to 1.7 s and full load from 6.2 s to 3.6 s.
+After editing any source file, run `npm install` once and then `npm run build` to regenerate `dist/` before committing.

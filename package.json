@@ -1,0 +1,8 @@
+{
+  "name": "mental-maths",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Mental Maths: a Japanese-notebook mental arithmetic trainer",
+  "scripts": { "build": "node tools/build.mjs" },
+  "devDependencies": { "esbuild": "^0.21.5" }
+}

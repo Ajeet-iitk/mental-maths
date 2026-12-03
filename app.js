@@ -927,7 +927,7 @@
     ['5', 'Habit tanzaku', 'Dojo', 'Five daily habits (sleep, movement, water, breaks, learning) on paper strips.', () => go('dojo')],
     ['Gd', 'Guide', 'Dojo', 'What to use for which goal, how each format works, and a glossary.', () => go('guide')],
     ['Pn', 'Pencil rough work', 'Tools', 'Drag on the paper to write or draw. In games, tap the pencil (or press P) for scratch work that clears each question.', () => go('guide')],
-    ['Sk', 'Sakura scenery', 'Atmosphere', 'Swaying blossom trees on the desk. Sweep the cursor or your finger through them, click them, or shake your phone to shed more petals.', () => { SakuraWind.storm(60); SakuraWind.gust(2); toast('Try sweeping the cursor through the trees, or shake your phone'); }],
+    ['Sk', 'Sakura scenery', 'Atmosphere', 'Swaying blossom trees on the desk. Sweep the cursor or your finger through them, click them, or shake your phone to shed more petals.', () => { if (window.SakuraWind) { SakuraWind.storm(60); SakuraWind.gust(2); } toast('Try sweeping the cursor through the trees, or shake your phone'); }],
     ['♪', 'Cassette player', 'Atmosphere', 'Three tracks in Japanese scales, generated live in your browser.', () => { mp.hidden = false; renderMusic(); }],
     ['D/N', 'Day / night mode', 'Atmosphere', 'A circular-reveal theme switch that follows your device by default.', () => $('#themeBtn').click()],
     ['✿', 'Sakura & fireflies', 'Atmosphere', 'Petals by day, fireflies by night. Tap anywhere for an ink splash.', () => toast('Tap anywhere on the page')],
