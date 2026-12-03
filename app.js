@@ -303,10 +303,14 @@
     renderDots(); if (S.sumo) sumoHud();
   }
   function popScore(txt) { if (D.settings.pops === false) return; const r = $('#pScore').getBoundingClientRect(), e = document.createElement('div'); e.className = 'pop'; e.textContent = txt; e.style.left = (r.left + r.width / 2) + 'px'; e.style.top = (r.bottom + 4) + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 950); }
+  function clk(t, mode, low) { const e = $('#tclk'); if (!e) return; const n = Math.max(0, Math.ceil(t)), txt = n >= 60 ? Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0') : n + 's'; if (e.textContent !== txt) e.textContent = txt; const w = $('#tclkw'); w.classList.toggle('low', !!low); w.classList.toggle('up', mode === 'up'); w.title = mode === 'up' ? 'Time elapsed' : 'Time left'; }
+  function clkQ(txt) { const q = $('#tclq'); if (q && q.textContent !== txt) q.textContent = txt; }
   function tick() {
     if (!S || S.over || view !== 'play') return;
     const now = performance.now();
     if (S.sumo) return sumoTick(now);
+    if (S.total) { const r = S.total - (now - S.t0) / 1000; clk(r, 'down', r < 10); } else if (S.inputting && !S.locked && S.qLimit) { const r = S.qLimit - (now - S.qStart) / 1000; clk(r, 'down', r < S.qLimit * .3); } else if (!S.qLimit || S.locked) clk((now - S.t0) / 1000, 'up');
+    clkQ(S.total && S.qLimit && S.inputting && !S.locked ? 'Q ' + Math.max(0, Math.ceil(S.qLimit - (now - S.qStart) / 1000)) + 's' : '');
     if (S.total) { const rem = S.total - (now - S.t0) / 1000; setBar(rem / S.total, rem < 10); $('#pProg').textContent = `${Math.max(0, Math.ceil(rem))}s left · Lv ${S.level} ${stageOf(S.level)}`; if (rem <= 0) return end(); }
     if (S.inputting && !S.locked && S.qLimit && S.mode !== 'sumo') {
       const rem = S.qLimit - (now - S.qStart) / 1000; if (!S.total) setBar(rem / S.qLimit, rem < S.qLimit * .3);
@@ -615,7 +619,7 @@
     s.last = performance.now(); sumoRender(); sumoCheck();
   }
   function sumoTick(now) {
-    const s = S.sumo; if (s.decided || s.intro) return; const frac = (now - s.last) / s.interval; setBar(1 - frac, frac > .7);
+    const s = S.sumo; if (s.decided || s.intro) return; const frac = (now - s.last) / s.interval; setBar(1 - frac, frac > .7); clk((1 - frac) * s.interval / 1000, 'down', frac > .7); clkQ('');
     if (frac >= 1) { s.last = now; S.streak = 0; s.pos -= 1; sumoAnim('R', 1); sfx('thud'); sumoRender(); hud(); sumoCheck(); }
   }
   function sumoBout(win) {
