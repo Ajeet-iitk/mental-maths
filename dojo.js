@@ -132,7 +132,7 @@
 
   /* ================= Guide view ================= */
   const GOALS = [
-    ['Faster calculation', ['mul', 'add', 'sq', 'trick', 'sumo', 'dash', 'tenbin'], 'Speed comes from instant recall of facts and shortcuts. Start with Multiply and the Trick Trainer.'],
+    ['Faster calculation', ['mul', 'add', 'sq', 'trick', 'sumo', 'dash', 'tenbin', 'kaiju'], 'Speed comes from instant recall of facts and shortcuts. Start with Multiply and the Trick Trainer.'],
     ['Better memory', ['span', 'karuta', 'flash', 'nback'], 'These load your working memory. Chunk digits into groups and picture them.'],
     ['Sharper focus', ['focus', 'katana', 'nback'], 'Focus Dojo trains stopping automatic responses and switching rules.'],
     ['Logic & reasoning', ['seq', 'g24', 'alg'], 'Pattern, puzzle and algebra work builds flexible problem solving.'],

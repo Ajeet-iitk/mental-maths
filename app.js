@@ -30,6 +30,7 @@
   const stageOf = L => (L <= 3 ? 'Shu' : L <= 7 ? 'Ha' : 'Ri');
 
   /* ================= content ================= */
+  const WIP = '<i class="wipTape" aria-hidden="true"><b>WORK IN PROGRESS</b><b>WORK IN PROGRESS</b><b>WORK IN PROGRESS</b></i>';
   const CATS = ['Core calculation', 'Speed tricks & number sense', 'Reasoning & logic', 'Memory, focus & visualisation', 'Samurai & sumo games', 'Exam arena: fast and tough'];
   const MODES = [
     { id: 'add', n: 'Add & Subtract', i: '+', c: 0, d: 'Sums and differences growing from 1-digit to 4-digit, multi-term.', s: 'Fluent arithmetic frees working memory for harder problems.', how: 'Work the sum in your head, type the answer. Negative answers appear at higher levels (use the minus key).' },
@@ -56,10 +57,11 @@
     { id: 'sumo', n: 'Sumo Dohyō Duel', i: 'Sum', c: 4, d: 'Out-calculate a wrestler and push him out of the ring. Climb from Jonokuchi to Yokozuna.', s: 'Speed and accuracy under a live opponent. Quick, correct answers build momentum; slow or wrong ones let him push you back.', how: 'Each correct answer drives your wrestler forward and quick ones push harder. Every few seconds the rival pushes back, and a wrong answer lets him in. Push him past the straw rope to win the bout. First to two bouts wins the match, and a win moves you up a rank.' },
     { id: 'dash', n: 'Torii Gate Dash', i: 'Gat', c: 5, d: 'Torii gates rush at you down a three-lane road. Run through the one with the right answer before they pass.', s: 'Speed calculation under time pressure, like the quick-fire sections of competitive exams. Gaps between answers shrink as levels rise.', how: 'Read the sum at the top. Three gates rush toward you, each with a number. Tap the matching lane (or press 1, 2 or 3) before they reach you.' },
     { id: 'tower', n: 'Daruma Tower Drop', i: 'Twr', c: 5, d: 'Knock out the bottom block of a growing tower by solving it. Every mistake lets the tower grow taller.', s: 'Sustained accuracy under rising pressure. Planning ahead from the preview of upcoming blocks trains multitasking.', how: 'Solve the bottom (red) block and pick its answer: it breaks and the tower drops. A new block is added every turn. If the tower passes 8 blocks it collapses.' },
+    { id: 'kaiju', n: 'Kaiju Siege', i: 'Kai', c: 5, wip: true, d: 'A giant monster storms toward the city. Answer fast to fire your missiles. Every miss lets it blast a building.', s: 'Fast, accurate calculation under real consequences. Streaks power up your attacks, so consistency beats panic, as in timed exams.', how: 'Solve the sum and tap the right answer (or press 1 to 4) to fire a missile. Four correct in a row makes a double hit. A wrong or late answer lets the kaiju breathe atomic fire and flatten the nearest building. Defeat it before the city falls, then a bigger one arrives.' },
     { id: 'tenbin', n: 'Tenbin Balance', i: 'Ten', c: 5, d: 'Two calculations sit on a balance. Which side is heavier, or are they equal?', s: 'Quantity comparison is a staple of aptitude exams. It trains estimation first and exact checking second.', how: 'Work out both sides. Tap Left, Equal or Right (or press 1, 2, 3). The balance tips to show the truth.' }
   );
   const BY = Object.fromEntries(MODES.map(m => [m.id, m]));
-  const CUSTOM = new Set(['nback', 'focus', 'karuta', 'katana', 'dash', 'tower', 'tenbin']);
+  const CUSTOM = new Set(['nback', 'focus', 'karuta', 'katana', 'dash', 'tower', 'tenbin', 'kaiju']);
   const FORMATS = [
     { id: 'classic', n: 'Classic', d: 'Your round length & timer from Settings' },
     { id: 'sprint', n: 'Sprint', d: 'Beat the clock, as many as you can' },
@@ -189,7 +191,7 @@
     w.innerHTML = `<div><h2 class="wkTitle" style="margin:0">${done ? 'Kata complete' : 'Today\'s kata'}</h2><div class="muted sm">A <i>kata</i> is a practised form: 5 exercises × 5 questions, about 5 minutes, tuned to your levels</div><div class="wkSteps">${wkSegs().map(m => `<span>${BY[m].n}</span>`).join('')}</div></div><button class="btn" id="wkGo">${done ? 'Do it again' : 'Start'}</button>`;
     $('#wkGo').onclick = startWorkout;
     $('#modeGrid').innerHTML = CATS.map((c, ci) => `<div class="cat"><h2>${c}</h2></div><div class="grid">${MODES.filter(m => m.c === ci).map(m => {
-      const L = lvl(m.id); return `<button class="card mode" data-m="${m.id}"><span class="ico">${m.i}</span><b>${m.n}</b><p>${m.d}</p><div class="pips">${Array.from({ length: 10 }, (_, k) => `<i class="${k < L ? 'f' : ''}"></i>`).join('')}</div><span class="lv">Level ${L} · ${stageOf(L)}${D.stats[m.id] ? ' · ' + Math.round(D.stats[m.id].c / D.stats[m.id].n * 100) + '% accuracy' : ' · new'}</span></button>`;
+      const L = lvl(m.id); return `<button class="card mode${m.wip ? ' wip' : ''}" data-m="${m.id}">${m.wip ? WIP : ''}<span class="ico">${m.i}</span><b>${m.n}</b><p>${m.d}</p><div class="pips">${Array.from({ length: 10 }, (_, k) => `<i class="${k < L ? 'f' : ''}"></i>`).join('')}</div><span class="lv">Level ${L} · ${stageOf(L)}${D.stats[m.id] ? ' · ' + Math.round(D.stats[m.id].c / D.stats[m.id].n * 100) + '% accuracy' : ' · new'}</span></button>`;
     }).join('')}</div>`).join('');
   }
   RENDER.home = renderHome;
@@ -218,7 +220,7 @@
   function openSheet(id) { sheetMode = id; sheetFmt = 'classic'; sheetLvl = lvl(id); const sv = (D.timers || {})[id]; sheetT = Object.assign({ r: 0, q: -1, p: 1, s: D.settings.sprint || 60 }, sv || {}); drawSheet(); $('#sheet').hidden = false; }
   function drawSheet() {
     const m = BY[sheetMode], cu = CUSTOM.has(sheetMode) || sheetMode === 'sumo', st = D.stats[sheetMode];
-    $('#sheetBody').innerHTML = `<h2><span class="ico">${m.i}</span>${m.n}</h2><p class="muted">${m.d}</p>
+    $('#sheetBody').innerHTML = `<h2><span class="ico">${m.i}</span>${m.n}</h2>${m.wip ? WIP : ''}<p class="muted">${m.d}</p>
       <div class="howto"><b>How to play</b>${m.how}</div><p class="sm"><b>Why it helps:</b> ${m.s}</p>
       <div class="sec" style="margin:16px 0"><b>Start level</b><div class="stepper"><button data-l="-1" aria-label="Easier">−</button><b class="lvnum">${sheetLvl}</b><button data-l="1" aria-label="Harder">+</button><span class="muted sm">Stage: <b>${stageOf(sheetLvl)}</b> · ${D.settings.adapt ? 'adapts as you play' : 'fixed level'}${st ? ' · best: ' + st.best + ' pts' : ''}</span></div></div>
       ${timerSec()}
@@ -284,7 +286,7 @@
     S.iv = setInterval(tick, 100); $('#tbar').classList.toggle('nb', CUSTOM.has(o.mode) && !S.total); $('#pDots').innerHTML = '';
     $('#sumoWrap').hidden = true; $('#sumoWrap').innerHTML = ''; document.body.classList.toggle('sumo-on', o.mode === 'sumo');
     if (o.mode === 'katana') return katanaStart();
-    if (o.mode === 'dash' || o.mode === 'tower' || o.mode === 'tenbin') return arStart();
+    if (o.mode === 'dash' || o.mode === 'tower' || o.mode === 'tenbin' || o.mode === 'kaiju') return arStart();
     if (o.mode === 'sumo') { S.count = Infinity; S.perQ = 0; S.total = 0; S.pace = (o.t && o.t.p) || 1; return sumoStart(); }
     if (o.mode === 'nback') return nbStart();
     if (o.mode === 'focus') return focusStart();
@@ -646,16 +648,17 @@
     const s = new Set(); arShuf(c).forEach(d => { const v = a + d; if (d && v !== a && s.size < n && !(a >= 0 && v < 0)) s.add(v); });
     for (let k = 3; s.size < n; k++) if (a + k !== a) s.add(a + k); return [...s];
   }
-  const AR_MS = { dash: [7500, 550], tower: [10000, 750], tenbin: [7000, 500] }, AR_N = { dash: 12, tower: 16, tenbin: 14 };
+  const AR_MS = { dash: [7500, 550], tower: [10000, 750], tenbin: [7000, 500], kaiju: [8500, 620] }, AR_N = { dash: 12, tower: 16, tenbin: 14, kaiju: 16 };
   const GATE = n => `<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M2 10q38 8 76 0v7q-38 8-76 0z" fill="#b5412d" stroke="#6e2418" stroke-width="2"/><path d="M12 24h56" stroke="#2d2118" stroke-width="5"/><rect x="14" y="24" width="8" height="40" fill="#c9402c"/><rect x="58" y="24" width="8" height="40" fill="#c9402c"/><text x="40" y="45" text-anchor="middle" font-size="17" font-weight="800" font-family="serif" fill="#2d2118">${n}</text></svg>`;
   function arStart() {
     S.dots = []; S.i = 0; S.count = AR_N[S.mode]; const m = AR_MS[S.mode]; S.ms = Math.round(m[0] - m[1] * (S.level - 1)) * (S.pace || 1);
     if (S.mode === 'tower') S.tw = Array.from({ length: 4 }, () => arQ(S.level));
+    if (S.mode === 'kaiju') S.kj = { max: 3 + Math.floor(S.level / 3), hp: 3 + Math.floor(S.level / 3), city: [true, true, true, true, true, true, true], kills: 0 };
     arTrial();
   }
   function arTrial() {
     if (S.i >= S.count) return end();
-    S.locked = false; S.inputting = true; let c, body;
+    S.locked = false; S.inputting = true; if (S.mode === 'kaiju') return kjTrial(); let c, body;
     if (S.mode === 'dash') {
       const q = arQ(S.level), opts = arShuf([q.a, ...arDecoys(q.a, 2)]); c = { opts, show: opts.map(String), ans: opts.indexOf(q.a), log: q.p };
       customHud(`Gate ${S.i + 1} of ${S.count}`);
@@ -683,10 +686,96 @@
     $('#tfill').style.transition = 'none'; credit(ok, $('#qc'));
     S.log.push({ p: c.log, you: i < 0 ? '(time up)' : c.show[i], ans: c.show[c.ans], ok, t, lvl: S.level });
     $$('#pArea [data-ar]').forEach(b => { b.disabled = true; if (+b.dataset.ar === c.ans) b.classList.add('right'); else if (+b.dataset.ar === i) b.classList.add('wrong'); });
+    if (S.mode === 'kaiju') return kjResolve(ok);
     const f = $('#qc'); if (S.mode === 'tenbin') { const bm = $('#tnBeam'); if (bm) bm.style.transform = `rotate(${c.tilt}deg)`; }
     if (S.mode === 'dash' && f) f.classList.add('stop');
     if (S.mode === 'tower') { if (ok) { const bs = $('.ar-blk.base'); if (bs) bs.classList.add('brk'); S.tw.shift(); } S.tw.push(arQ(S.level)); if (S.tw.length > 8) { if (f) f.classList.add('fall'); toast('The tower collapsed!'); later(() => end(), 900); return; } }
     later(() => { S.i++; arTrial(); }, ok ? 560 : 950);
+  }
+
+  /* ---- Kaiju Siege: shoot down a giant monster before it levels the city ---- */
+  const KJ_H = [.46, .62, .8, .52, .68, .9, .56];
+  const KAIJU = `<svg viewBox="0 0 230 262" aria-hidden="true"><defs>
+    <radialGradient id="kjb" cx=".28" cy=".2" r="1.05"><stop offset="0" stop-color="#93b39c"/><stop offset=".4" stop-color="#4c6755"/><stop offset="1" stop-color="#101913"/></radialGradient>
+    <linearGradient id="kjl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#628170"/><stop offset=".55" stop-color="#2f4639"/><stop offset="1" stop-color="#121c17"/></linearGradient>
+    <linearGradient id="kjf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b3beb6"/><stop offset=".45" stop-color="#55635b"/><stop offset="1" stop-color="#151d19"/></linearGradient>
+    <linearGradient id="kjbel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd5b9"/><stop offset=".6" stop-color="#8da187"/><stop offset="1" stop-color="#4f6650"/></linearGradient>
+    <pattern id="kjs" width="12" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(10)"><path d="M0 5Q3 0 6 5T12 5" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="1.3"/><path d="M-6 10Q-3 5 0 10T6 10" fill="none" stroke="rgba(0,0,0,.3)" stroke-width="1.2"/><circle cx="3" cy="3" r="1.1" fill="rgba(255,255,255,.12)"/></pattern>
+    <pattern id="kjr" width="10" height="7" patternUnits="userSpaceOnUse"><path d="M0 6.4H10" stroke="rgba(0,0,0,.34)" stroke-width="1.5"/><path d="M0 5.2H10" stroke="rgba(255,255,255,.1)" stroke-width="1"/></pattern>
+    <filter id="kjsk" x="-4%" y="-4%" width="108%" height="108%"><feTurbulence type="fractalNoise" baseFrequency=".6" numOctaves="3" seed="7" result="n"/><feDiffuseLighting in="n" lighting-color="#e6f2e8" surfaceScale="3.2" result="l"><feDistantLight azimuth="232" elevation="48"/></feDiffuseLighting><feComposite in="l" in2="SourceGraphic" operator="in" result="lit"/><feBlend in="SourceGraphic" in2="lit" mode="multiply"/></filter>
+    <filter id="kjbl"><feGaussianBlur stdDeviation="5"/></filter></defs>
+    <ellipse cx="128" cy="254" rx="96" ry="9" fill="rgba(0,0,0,.55)" filter="url(#kjbl)"/>
+    <g filter="url(#kjsk)" stroke="#0b120e" stroke-width="1.8" stroke-linejoin="round">
+      <path class="kj-tail" d="M138 158C182 166 208 200 226 250C196 228 168 216 128 208Z" fill="url(#kjl)"/>
+      <path d="M96 188L84 252L124 252L128 214Z" fill="url(#kjl)"/><path d="M78 252l4-9 6 6 6-6 6 9z M104 252l4-9 6 6 6-6 6 9z" fill="#d8d0b4" stroke-width="1.2"/>
+      <path d="M70 80C58 122 68 172 100 202L162 196C178 160 172 112 142 80C120 58 86 60 70 80Z" fill="url(#kjb)"/>
+      <path d="M70 80C58 122 68 172 100 202L162 196C178 160 172 112 142 80C120 58 86 60 70 80Z" fill="url(#kjs)" stroke="none"/>
+      <path d="M82 94C75 130 84 170 108 188L132 186C126 152 124 120 112 96Z" fill="url(#kjbel)" stroke-width="1"/><path d="M82 94C75 130 84 170 108 188L132 186C126 152 124 120 112 96Z" fill="url(#kjr)" stroke="none"/>
+      <path d="M132 192L132 252L174 252L166 208Z" fill="url(#kjl)"/><path d="M128 252l4-9 6 6 6-6 6 9z M154 252l4-9 6 6 6-6 6 9z" fill="#d8d0b4" stroke-width="1.2"/>
+      <g class="kj-arm"><path d="M82 118Q50 120 44 146Q60 142 82 140Z" fill="url(#kjl)"/><path d="M44 146l-7 7 M49 144l-5 9 M55 142l-2 10" stroke="#e0d8bc" stroke-width="2.6" stroke-linecap="round"/></g>
+      <path d="M13 76L68 88L66 97L30 93Z" fill="#2a0e0c" stroke="none"/>
+      <path d="M58 38C36 38 14 54 10 72L40 77L38 88L72 84C88 70 82 42 58 38Z" fill="url(#kjb)"/><path d="M58 38C36 38 14 54 10 72L40 77L38 88L72 84C88 70 82 42 58 38Z" fill="url(#kjs)" stroke="none"/>
+      <path d="M14 71l3 8 4-7 4 8 4-7 4 7 4-6 4 6" fill="#f0ead2" stroke-width=".8"/>
+      <g class="kj-jaw" style="transform-origin:68px 84px"><path d="M12 79L42 84L72 90L64 102L28 98Z" fill="url(#kjl)"/><path d="M16 79l3-8 4 8 4-8 4 8 4-7 4 7" fill="#f0ead2" stroke-width=".8"/><path d="M28 93Q44 98 62 95" stroke="#8c2a1e" stroke-width="3.4" fill="none" stroke-linecap="round"/></g>
+    </g>
+    <path d="M10 72C14 54 36 38 58 38C70 38 80 46 82 58 M74 82C68 120 60 150 76 190" fill="none" stroke="#a6d4ff" stroke-width="1.8" opacity=".55" stroke-linecap="round"/>
+    <g class="kj-fins" stroke="#0b120e" stroke-width="1.6" stroke-linejoin="round"><path class="kj-fin" d="M88 52L95 26L108 58Z"/><path class="kj-fin" d="M104 64L115 36L124 74Z"/><path class="kj-fin" d="M118 86L134 58L139 98Z"/><path class="kj-fin" d="M128 112L146 86L151 126Z"/><path class="kj-fin" d="M135 138L156 114L159 154Z"/><path class="kj-fin" d="M142 162L164 140L164 180Z"/></g>
+    <path d="M96 30L101 56M115 40L119 70M134 62L136 94M146 90L148 122M156 118L157 150M164 144L164 176" stroke="rgba(255,255,255,.28)" stroke-width="1.2" fill="none"/>
+    <path d="M44 62Q52 48 62 52" fill="none" stroke="#0b120e" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse class="kj-eye" cx="51" cy="57" rx="6.2" ry="4.4" fill="#ffd54a" stroke="#4a1208" stroke-width="1.6"/><ellipse cx="51.6" cy="57" rx="1.5" ry="3.8" fill="#2a0904"/><circle cx="48.6" cy="55.2" r="1.1" fill="#fff"/></svg>`;
+  function kjScene() {
+    const b = KJ_H.map((h, i) => `<i class="kj-b b${i % 4}" style="--h:${Math.round(h * 100)}%;left:${2 + i * 9}%"></i>`).join('');
+    return `<div class="kj-field" id="qc"><div class="kj-sky"></div><i class="kj-moon"></i><div class="kj-mount"></div><div class="kj-far"></div><i class="kj-sl a"></i><i class="kj-sl b"></i><div class="kj-hud"><span>KAIJU</span><b class="kj-bar"><i id="kjHp"></i></b><span>CITY</span><b class="kj-bar city"><i id="kjCity"></i></b></div><div class="kj-q" id="kjQ"></div><div class="kj-city">${b}</div><div class="kj-fog"></div><div class="kj-kaiju" id="kjKaiju">${KAIJU}<i class="kj-beam"></i></div><div class="kj-ground"></div><svg class="kj-fore" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><path d="M3 60V6M0 14H9M0 22H9" stroke="#07060c" stroke-width="1.4"/><path d="M3 8Q30 22 55 10T100 18" fill="none" stroke="#07060c" stroke-width=".5"/><path d="M96 60V20M92 28H100" stroke="#07060c" stroke-width="1.2"/></svg><i class="kj-vig"></i><i class="kj-grain"></i><i class="kj-flash"></i><div class="kj-banner" id="kjBanner"></div></div>`;
+  }
+  function kjHud() {
+    const kj = S.kj, alive = kj.city.filter(Boolean).length, last = kj.city.lastIndexOf(true);
+    $('#kjHp').style.width = (kj.hp / kj.max * 100) + '%'; $('#kjCity').style.width = (alive / 7 * 100) + '%';
+    $$('.kj-b').forEach((b, i) => b.classList.toggle('dead', !kj.city[i]));
+    const k = $('#kjKaiju'); if (k) k.style.setProperty('--kx', Math.min(66, (last + 1) * 9 + 5) + '%');
+    customHud(`Kaiju ${kj.hp}/${kj.max} · City ${alive}/7 · Slain ${kj.kills}`);
+  }
+  function kjTrial() {
+    const q = arQ(S.level), opts = arShuf([q.a, ...arDecoys(q.a, 3)]), c = { opts, show: opts.map(String), ans: opts.indexOf(q.a), log: q.p };
+    S.cur = c; S.locked = false; S.inputting = true;
+    if (!$('#kjQ')) $('#pArea').innerHTML = `${kjScene()}<div class="choices ar-opts n4" id="kjOpts"></div><div id="kjDots"></div>`;
+    const f = $('#qc'); f.classList.remove('ok', 'bad');
+    $('#kjQ').textContent = q.p; $('#kjOpts').innerHTML = opts.map((o, i) => `<button data-ar="${i}"><small>${i + 1}</small>${o}</button>`).join(''); $('#kjDots').innerHTML = dotsHTML(S.count, S.dots);
+    kjHud(); const tok = S.qid = (S.qid || 0) + 1; S.qStart = performance.now(); sfx('flash'); barSweep(S.ms); later(() => { if (S.qid === tok) arPick(-1); }, S.ms);
+  }
+  function kjMissile(cb) {
+    const f = $('#qc'), k = $('#kjKaiju').getBoundingClientRect(), fr = f.getBoundingClientRect(), m = document.createElement('i'); m.className = 'kj-missile'; f.appendChild(m);
+    const sx = fr.width * .12, sy = fr.height - 24, tx = k.left - fr.left + k.width * .38, ty = k.top - fr.top + k.height * .42; m.style.left = sx + 'px'; m.style.top = sy + 'px'; sfx('slash');
+    const a = m.animate([{ transform: 'translate(0,0)' }, { transform: `translate(${(tx - sx) * .5}px,${(ty - sy) * .5 - fr.height * .25}px)`, offset: .5 }, { transform: `translate(${tx - sx}px,${ty - sy}px)` }], { duration: 430, easing: 'ease-in' });
+    a.onfinish = () => { m.remove(); cb(); };
+  }
+  function kjBoom(x, y, cls) { const f = $('#qc'), e = document.createElement('i'); e.className = 'kj-boom ' + (cls || ''); e.style.left = x + 'px'; e.style.top = y + 'px'; f.appendChild(e); setTimeout(() => e.remove(), 700); }
+  function kjBanner(t) { const b = $('#kjBanner'); if (!b) return; b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); }
+  function kjResolve(ok) {
+    const kj = S.kj, k = $('#kjKaiju'), f = $('#qc'), go = () => { if (S.over) return; S.i++; arTrial(); };
+    if (ok) {
+      const dmg = S.streak >= 4 ? 2 : 1;
+      kjMissile(() => {
+        const kr = k.getBoundingClientRect(), fr = f.getBoundingClientRect(); kjBoom(kr.left - fr.left + kr.width * .4, kr.top - fr.top + kr.height * .42);
+        kj.hp = Math.max(0, kj.hp - dmg); k.classList.add('hit'); setTimeout(() => k.classList.remove('hit'), 380); f.classList.add('shake'); setTimeout(() => f.classList.remove('shake'), 300); kjHud();
+        if (dmg > 1) kjBanner('DOUBLE HIT!');
+        if (kj.hp <= 0) {
+          kj.kills++; S.score += 40 + 5 * S.level; kjBanner('KAIJU DOWN!'); k.classList.add('down'); sfx('win'); document.dispatchEvent(new Event('mm:win')); hud();
+          later(() => { kj.max = Math.min(9, kj.max + 1); kj.hp = kj.max; k.classList.remove('down'); k.classList.add('enter'); setTimeout(() => k.classList.remove('enter'), 1300); kjHud(); }, 1500);
+        }
+      });
+      later(() => { if (kj.hp <= 0) later(go, 1700); else go(); }, 880);
+    } else {
+      const idx = kj.city.lastIndexOf(true);
+      if (idx >= 0) {
+        const bs = $$('.kj-b')[idx].getBoundingClientRect(), kr = k.getBoundingClientRect(), fr = f.getBoundingClientRect(), beam = k.querySelector('.kj-beam');
+        beam.style.setProperty('--bw', Math.max(60, (kr.left + kr.width * .1) - (bs.left + bs.width / 2)) + 'px');
+        k.classList.add('kj-roar'); sfx('thud'); kjBanner('ATOMIC BREATH!');
+        later(() => { k.classList.add('kj-breath'); sfx('taiko'); }, 380);
+        later(() => { kj.city[idx] = false; kjBoom(bs.left - fr.left + bs.width / 2, bs.top - fr.top + bs.height * .5, 'big'); f.classList.add('shake', 'lit'); setTimeout(() => f.classList.remove('lit'), 600); sfx('thud'); kjHud(); }, 780);
+        later(() => { k.classList.remove('kj-roar', 'kj-breath'); f.classList.remove('shake'); }, 1450);
+      }
+      later(() => { if (!kj.city.some(Boolean)) { toast('The city has fallen!'); return end(); } go(); }, 1850);
+    }
   }
 
   /* ---- input wiring ---- */
@@ -707,7 +796,7 @@
     if (e.target.id === 'ans' && k !== 'Enter') return;
     if (S.mode === 'nback') { if (k === ' ' || k === 'm' || k === 'ArrowRight') { e.preventDefault(); nbRespond(true); } else if (k === 'n' || k === 'ArrowLeft') nbRespond(false); return; }
     if (S.mode === 'focus') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') { e.preventDefault(); fgTap(); } return; }
-    if (S.mode === 'dash' || S.mode === 'tower' || S.mode === 'tenbin') { const c = S.cur; if (!c) return; let i = /^[1-9]$/.test(k) ? +k - 1 : -1; if (S.mode !== 'tower') { if (k === 'ArrowLeft') i = 0; else if (k === 'ArrowRight') i = c.opts.length - 1; else if (k === 'ArrowDown' || k === '=') i = 1; } if (i >= 0 && i < c.opts.length) { e.preventDefault(); arPick(i); } return; }
+    if (S.mode === 'dash' || S.mode === 'tower' || S.mode === 'tenbin' || S.mode === 'kaiju') { const c = S.cur; if (!c) return; let i = /^[1-9]$/.test(k) ? +k - 1 : -1; if (S.mode !== 'tower' && S.mode !== 'kaiju') { if (k === 'ArrowLeft') i = 0; else if (k === 'ArrowRight') i = c.opts.length - 1; else if (k === 'ArrowDown' || k === '=') i = 1; } if (i >= 0 && i < c.opts.length) { e.preventDefault(); arPick(i); } return; }
     if (S.mode === 'karuta' || S.mode === 'katana') return;
     if (k === 'Enter' || (S.locked && k === ' ')) { e.preventDefault(); return press('ok'); }
     if (k === 'Escape') return;
@@ -729,7 +818,7 @@
   function endSilent() { if (S) { S.over = true; clearInterval(S.iv); S.tms.forEach(clearTimeout); if (S.kt) cancelAnimationFrame(S.kt.raf); } $('#sumoWrap').hidden = true; document.body.classList.remove('sumo-on'); BG.dim(false); }
 
   /* ================= finishing ================= */
-  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45], katana: [.8, .55], dash: [.8, .5], tower: [.8, .55], tenbin: [.8, .55] };
+  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45], katana: [.8, .55], dash: [.8, .5], tower: [.8, .55], tenbin: [.8, .55], kaiju: [.8, .5] };
   function end(noView) {
     if (!S || S.over) return; endSilent();
     const n = S.log.length; if (!n) { W = null; return go('home'); }

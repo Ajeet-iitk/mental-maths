@@ -130,3 +130,6 @@ Settings → Display has **Pencil colour** (graphite, vermilion, indigo, matcha,
 ## Speed
 The page loads from two small minified bundles plus one stylesheet (15 requests instead of 24 on a cold load). The scenery, pencil and decorations load after the first paint, fonts are inlined and swapped in, audio loads only when played, and the service worker serves repeat visits instantly from cache while refreshing in the background. On an emulated slow phone (4x CPU, 1.6 Mbps) first paint went from about 2.9 s to 1.7 s and full load from 6.2 s to 3.6 s.
 After editing any source file, run `npm install` once and then `npm run build` to regenerate `dist/` before committing.
+
+## Kaiju Siege (work in progress)
+A giant monster storms toward Tokyo. Solve each sum and tap the right answer to fire a missile; four correct in a row makes a double hit. A wrong or late answer lets it breathe atomic fire and flatten the nearest building. Defeat it before the city falls and a bigger one arrives. The card is marked with police tape while the game is still being polished.
