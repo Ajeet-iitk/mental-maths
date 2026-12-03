@@ -867,3 +867,7 @@ main{transition:background-color .8s}
 .dockIc{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .15s}
 .dockIc:hover{transform:rotate(-8deg) scale(1.06)}.dockIc .dic{width:30px;height:21px}
 .dockIc.on{background:var(--shu);border-color:var(--shu2)}
+.inkrow{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap}
+.inkdot{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--c);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--ink) 45%,transparent);cursor:pointer}
+.inkdot.on{box-shadow:0 0 0 2.5px var(--ink);transform:scale(1.15)}
+.inkrow [data-pk].on{background:var(--shu);color:var(--cream);border-color:var(--shu2)}

@@ -860,6 +860,9 @@
     <div class="card sec form"><h3>Display &amp; accessibility</h3>
       ${dd('theme', 'Theme', 'Day / night, with a smooth transition', [['auto', 'Auto (device)'], ['light', 'Day'], ['dark', 'Night']])}
       ${dd('size', 'Text size', 'Makes everything larger or smaller', [['s', 'Small'], ['n', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']])}
+      ${dd('penColor', 'Pencil colour', 'Ink colour for rough work with the pencil', [['auto', 'Graphite (default)'], ['red', 'Vermilion red'], ['indigo', 'Indigo'], ['green', 'Matcha green'], ['pink', 'Sakura pink'], ['orange', 'Persimmon orange'], ['purple', 'Wisteria purple'], ['gold', 'Gold']])}
+      ${dd('penKind', 'Pen style', 'Calligraphy is a broad-nib brush: thick on downstrokes, thin on cross-strokes', [['pencil', 'Pencil'], ['calligraphy', 'Calligraphy brush']])}
+      ${dd('penSize', 'Pen thickness', 'How bold your writing is', [[.7, 'Fine'], [1, 'Normal'], [1.5, 'Bold'], [2.2, 'Extra bold']])}
       ${dd('keys', 'Keypad key size', 'Bigger keys are easier on small screens', [['s', 'Compact'], ['n', 'Normal'], ['l', 'Large']])}
       ${dd('motion', 'Animations', 'Full keeps the swaying cherry blossoms and petals moving', [['full', 'Full (default)'], ['device', 'Follow my device setting'], ['reduced', 'Reduced']])}
       ${sw('contrast', 'High contrast', 'Stronger text and borders, no paper grain')}
@@ -956,6 +959,6 @@
     D: () => D, save, toast, sfx, go, openSheet, begin, startWorkout, BY, MODES, today, dkey, streak, weekStart, weekQuestions, checkBadges, checkGoal, lvl, stageOf, fmt, clamp, pickOne, belt, rankOf, SCI,
     registerView: (n, f) => { RENDER[n] = f; }, rerender: () => { if (RENDER[view]) RENDER[view](); }
   };
-  window.__mm = { D: () => D, begin, S: () => S, openSheet, MODES: typeof MODES !== "undefined" ? MODES : null };
+  window.__mm = { D: () => D, save, begin, S: () => S, openSheet, MODES: typeof MODES !== "undefined" ? MODES : null };
   route();
 })();

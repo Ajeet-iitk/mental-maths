@@ -12,6 +12,9 @@
   const night = () => document.documentElement.hasAttribute('data-night');
 
   function size() { dpr = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw(); }
+  const PEN = { auto: ['#34343a', '#efe6d0'], red: ['#b5412d', '#ff8a6e'], indigo: ['#2b3a7a', '#8fa6ff'], green: ['#2f6b3a', '#7ed08a'], pink: ['#d0577a', '#ff9ab8'], orange: ['#d9782b', '#ffb066'], purple: ['#6b3f8f', '#c79bf0'], gold: ['#b8902a', '#ffd466'] };
+  const cfg = () => { try { return window.__mm.D().settings; } catch (e) { return {}; } };
+  const penColor = () => (PEN[cfg().penColor] || PEN.auto)[night() ? 1 : 0];
   function style(s) {
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     if (s.t === 'e' || s.t === 'd') { ctx.globalCompositeOperation = 'destination-out'; ctx.strokeStyle = '#000'; ctx.globalAlpha = 1; ctx.lineWidth = WID[s.t]; }
@@ -19,6 +22,12 @@
   }
   function seg(s, i) {
     const a = s.p[i - 1], b = s.p[i], ox = -scrollX, oy = -scrollY;
+    if (s.k === 'c' && s.t === 'p') {
+      /* broad-nib calligraphy: width follows the stroke angle against a 45-degree nib */
+      const ang = Math.atan2(b[1] - a[1], b[0] - a[0]), wd = s.w * (.28 + 1.0 * Math.abs(Math.sin(ang - .78)));
+      ctx.globalCompositeOperation = 'source-over'; ctx.strokeStyle = s.c; ctx.globalAlpha = .93; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.lineWidth = wd;
+      ctx.beginPath(); ctx.moveTo(a[0] + ox, a[1] + oy); ctx.lineTo(b[0] + ox, b[1] + oy); ctx.stroke(); return;
+    }
     style(s); ctx.beginPath(); ctx.moveTo(a[0] + ox, a[1] + oy); ctx.lineTo(b[0] + ox, b[1] + oy); ctx.stroke();
     if (s.t === 'p') { ctx.globalAlpha = .28; ctx.lineWidth = s.w * .55; ctx.beginPath(); ctx.moveTo(a[0] + ox + .6, a[1] + oy + .5); ctx.lineTo(b[0] + ox + .6, b[1] + oy + .5); ctx.stroke(); }
   }
@@ -32,6 +41,7 @@
     document.body.classList.toggle('drawmode', drawMode); document.body.classList.toggle('tool-d', dusterOn); document.body.classList.toggle('tool-e', drawMode && tool === 'e');
     document.body.classList.toggle('view-play', view === 'play'); fab.classList.toggle('on', drawMode);
     $$('#penTools [data-a="p"],#penTools [data-a="d"]').forEach(b => b.classList.toggle('ghost', b.dataset.a !== tool));
+    $$('.inkdot').forEach(d => d.classList.toggle('on', (cfg().penColor || 'auto') === d.dataset.ink)); $$('[data-pk]').forEach(d => d.classList.toggle('on', cfg().penKind === 'calligraphy'));
     const pb = $('#pdBtn'); if (pb) { pb.classList.toggle('on', drawMode); pb.setAttribute('aria-pressed', drawMode); }
     const bar = $('#pdBar'); if (bar) bar.hidden = !(view === 'play' && drawMode);
     $$('#pdBar [data-a="p"],#pdBar [data-a="e"],#pdBar [data-a="d"]').forEach(b => b.classList.toggle('ghost', b.dataset.a !== tool));
@@ -45,6 +55,13 @@
   const DUSTER = '<svg viewBox="0 0 76 54" class="dic" aria-hidden="true"><rect x="3" y="3" width="70" height="30" rx="8" fill="#c99d63" stroke="#4a3220" stroke-width="3"/><path d="M12 11h52M12 18h52" stroke="#a97c45" stroke-width="2" stroke-linecap="round"/><path d="M10 9h56" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="7" y="33" width="62" height="17" rx="4" fill="#3d4250" stroke="#1f1c19" stroke-width="2.5"/><path d="M12 38v8M20 38v8M28 38v8M36 38v8M44 38v8M52 38v8M60 38v8" stroke="#2b2f3a" stroke-width="2"/></svg>';
   const fab = document.createElement('button'); fab.id = 'penFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Pencil and duster for rough work'); fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>'; document.body.appendChild(fab);
   const tools = document.createElement('div'); tools.id = 'penTools'; tools.className = 'pdbar'; tools.innerHTML = '<button class="btn small" data-a="p">Pencil</button><button class="btn small ghost dstbtn" data-a="d">' + DUSTER + '<span>Duster</span></button><button class="btn small ghost" data-a="undo">Undo</button><button class="btn small ghost" data-a="clear">Clear</button><button class="btn small ghost" data-a="done">Done</button>'; document.body.appendChild(tools);
+  const inkRow = () => '<span class="inkrow">' + Object.keys(PEN).map(k => `<button type="button" class="inkdot" data-ink="${k}" style="--c:${PEN[k][0]}" aria-label="Ink colour ${k}"></button>`).join('') + '<button type="button" class="btn small ghost" data-pk="1" aria-label="Calligraphy brush">Brush</button></span>';
+  tools.insertAdjacentHTML('beforeend', inkRow()); const pdb = $('#pdBar'); if (pdb) pdb.querySelector('.hint').insertAdjacentHTML('beforebegin', inkRow());
+  document.addEventListener('click', e => {
+    const c = e.target.closest('[data-ink],[data-pk]'); if (!c) return; const s = cfg();
+    if (c.dataset.ink) s.penColor = c.dataset.ink; else s.penKind = s.penKind === 'calligraphy' ? 'pencil' : 'calligraphy';
+    try { window.__mm.save(); } catch (er) { } if (window.MMApp) MMApp.sfx('click'); ui();
+  });
   fab.addEventListener('click', () => { setMode(!drawMode); if (window.MMApp) MMApp.sfx('click'); });
   const dock = document.createElement('div'); dock.id = 'pencilDock'; dock.hidden = true;
   dock.innerHTML = '<button class="dockIc" data-a="dock" aria-label="Pick up the duster to rub out pencil marks" title="Duster">' + DUSTER + '</button>'; document.body.appendChild(dock);
@@ -70,7 +87,8 @@
     if (e.pointerType === 'touch' && !drawMode) return;
     if (e.target.closest && e.target.closest(EXCL)) return;
     const t = drawMode ? tool : 'p';
-    cur = { t, w: 2.4 + (e.pressure && e.pointerType === 'pen' ? e.pressure * 1.6 : 0), c: night() ? '#efe6d0' : '#34343a', p: [pt(e), pt(e)] };
+    const cf = cfg(), kind = cf.penKind === 'calligraphy' ? 'c' : 'p', sz = +cf.penSize || 1;
+    cur = { t, k: kind, w: (kind === 'c' ? 7 : 2.4) * sz + (e.pressure && e.pointerType === 'pen' ? e.pressure * 1.6 : 0), c: penColor(), p: [pt(e), pt(e)] };
     strokes.push(cur); seg(cur, 1); document.body.classList.add('drawing'); e.preventDefault();
     if (t === 'd') { dust(e); const n = performance.now(); if (window.MMApp && n - lastSwish > 700) { lastSwish = n; MMApp.sfx('wipe'); } }
   }, { passive: false });

@@ -123,3 +123,6 @@ The whole notebook follows the calendar (or pick a season in Settings → Season
 - **Autumn:** maple trees with falling red and gold leaves, and warm gold paper.
 - **Winter:** snow-covered branches, drifting snow, a glowing stone snow-lantern, and cool pale paper.
 The paper tint applies to the default washi paper; a paper you choose yourself is left untouched.
+
+## Pencil colours & calligraphy
+Settings → Display has **Pencil colour** (graphite, vermilion, indigo, matcha, sakura pink, persimmon, wisteria, gold), **Pen style** (pencil or a broad-nib **calligraphy brush** that is thick on downstrokes and thin on cross-strokes) and **Pen thickness**. The same colour dots and a Brush toggle sit in the rough-work toolbar during a game and in the phone pencil toolbar.
