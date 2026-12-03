@@ -897,3 +897,6 @@ main{transition:background-color .8s}
   .tbar{margin:6px 0 8px!important}#pDots{display:none}.keys{gap:4px!important}.keys .wide{min-height:30px!important}.disp{min-height:34px!important;margin:0 0 5px!important;font-size:1.2rem!important}
   main{padding-top:6px!important}.ptop{gap:6px}
 }
+/* soften the hard canvas edge where the page branch canopy used to be cut off */
+#wm .a{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 26%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0,#000 30%),linear-gradient(0deg,transparent 0,#000 26%);mask-composite:intersect}
+#wm .b{-webkit-mask-image:linear-gradient(270deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 26%);-webkit-mask-composite:source-in;mask-image:linear-gradient(270deg,transparent 0,#000 30%),linear-gradient(180deg,transparent 0,#000 26%);mask-composite:intersect}
