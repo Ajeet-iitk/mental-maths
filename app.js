@@ -13,7 +13,7 @@
 
   /* ================= data ================= */
   const DEF = () => ({
-    settings: { v: 3, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', motion: 'full', contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, deco: true, season: 'auto', pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
+    settings: { v: 3, count: 10, perQ: 30, sprint: 60, adapt: true, autoSubmit: true, flash: 1, input: 'auto', theme: 'auto', paper: 'washi', lines: 'ruled', desk: 'waves', spine: 'indigo', grain: 'normal', sound: true, haptic: true, music: .5, sfx: .7, track: 'sakura', autoMusic: true, size: 'n', motion: 'full', contrast: false, cb: false, plain: false, keys: 'n', petals: true, trees: true, deco: true, autoNext: true, season: 'auto', pops: true, dots: true, maxLevel: 10, review: 'normal', pause: 'normal', lives: 3, tips: true, countIn: true, tickSnd: true },
     levels: {}, stats: {}, history: [], days: {}, xp: 0, weak: {}, badges: {}, bestStreak: 0, goal: null, goalDone: 0, omi: null, well: {}, zenN: 0
   });
   let D;
@@ -424,8 +424,10 @@
     hud(); if (S.sumo) { sumoApply(ok, t, q); if (S.sumo.decided) return; }
     if (ok) later(cont, advMs(q, !!est));
     else if (S.fmt === 'sprint' || S.sumo) later(cont, 950);
-    else $('#inp').innerHTML = `<button class="btn big nextb" data-k="ok">Next →</button>`;
+    else { $('#inp').innerHTML = `<button class="btn big nextb" data-k="ok">Next →</button>`; if (D.settings.autoNext !== false) autoNext(S.qid); }
   }
+  /* after a miss, move on by itself after 5 seconds (can be turned off in Settings) */
+  function autoNext(id) { let n = 5; const t = () => { if (!S || S.over || S.qid !== id || S.adv === id) return; const b = $('.nextb'); if (b) b.textContent = `Next → (${n})`; if (n <= 0) return cont(); n--; later(t, 1000); }; t(); }
   function cont() { if (!S || S.over || (S.sumo && S.sumo.decided) || S.adv === S.qid) return; S.adv = S.qid; S.i++; if (S.fmt === 'survival' && S.lives <= 0) return end(); nextQ(); }
   function adapt() {
     const w = S.fmt === 'survival' ? 4 : 5; if (S.recent.length < w) return;
@@ -854,6 +856,7 @@
       ${sw('autoSubmit', 'Auto-submit answers', 'Submit as soon as you type enough digits (faster)')}
       ${sw('tips', 'Show trick tips', 'The shortcut card in the Trick Trainer')}
       ${sw('countIn', '3-2-1 count-in', 'A short countdown before each round starts')}
+      ${sw('autoNext', 'Auto-continue after a miss', 'After a wrong or timed-out answer, move on by itself after 5 seconds. Turn off to read the answer at your own pace')}
       ${sw('tickSnd', 'Low-time ticking', 'Tick sound in the last 3 seconds of a timed question')}
       ${dd('input', 'Answer input', 'Auto = on-screen keypad on phones, keyboard on laptops', [['auto', 'Auto'], ['keypad', 'On-screen keypad'], ['native', 'Device keyboard'], ['both', 'Both']])}
     </div>
