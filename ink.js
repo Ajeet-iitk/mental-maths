@@ -30,6 +30,8 @@
   function ui() {
     const dusterOn = drawMode && tool === 'd';
     document.body.classList.toggle('drawmode', drawMode); document.body.classList.toggle('tool-d', dusterOn); document.body.classList.toggle('tool-e', drawMode && tool === 'e');
+    document.body.classList.toggle('view-play', view === 'play'); fab.classList.toggle('on', drawMode);
+    $$('#penTools [data-a="p"],#penTools [data-a="d"]').forEach(b => b.classList.toggle('ghost', b.dataset.a !== tool));
     const pb = $('#pdBtn'); if (pb) { pb.classList.toggle('on', drawMode); pb.setAttribute('aria-pressed', drawMode); }
     const bar = $('#pdBar'); if (bar) bar.hidden = !(view === 'play' && drawMode);
     $$('#pdBar [data-a="p"],#pdBar [data-a="e"],#pdBar [data-a="d"]').forEach(b => b.classList.toggle('ghost', b.dataset.a !== tool));
@@ -41,6 +43,9 @@
 
   /* floating duster holder (outside the games) */
   const DUSTER = '<svg viewBox="0 0 76 54" class="dic" aria-hidden="true"><rect x="3" y="3" width="70" height="30" rx="8" fill="#c99d63" stroke="#4a3220" stroke-width="3"/><path d="M12 11h52M12 18h52" stroke="#a97c45" stroke-width="2" stroke-linecap="round"/><path d="M10 9h56" stroke="#fff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/><rect x="7" y="33" width="62" height="17" rx="4" fill="#3d4250" stroke="#1f1c19" stroke-width="2.5"/><path d="M12 38v8M20 38v8M28 38v8M36 38v8M44 38v8M52 38v8M60 38v8" stroke="#2b2f3a" stroke-width="2"/></svg>';
+  const fab = document.createElement('button'); fab.id = 'penFab'; fab.type = 'button'; fab.setAttribute('aria-label', 'Pencil and duster for rough work'); fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg>'; document.body.appendChild(fab);
+  const tools = document.createElement('div'); tools.id = 'penTools'; tools.className = 'pdbar'; tools.innerHTML = '<button class="btn small" data-a="p">Pencil</button><button class="btn small ghost dstbtn" data-a="d">' + DUSTER + '<span>Duster</span></button><button class="btn small ghost" data-a="undo">Undo</button><button class="btn small ghost" data-a="clear">Clear</button><button class="btn small ghost" data-a="done">Done</button>'; document.body.appendChild(tools);
+  fab.addEventListener('click', () => { setMode(!drawMode); if (window.MMApp) MMApp.sfx('click'); });
   const dock = document.createElement('div'); dock.id = 'pencilDock'; dock.hidden = true;
   dock.innerHTML = '<button class="btn ghost small dstbtn" data-a="dock" aria-label="Pick up the duster to rub out pencil marks">' + DUSTER + '<span id="dockLbl">Pick up duster</span></button>'; document.body.appendChild(dock);
 
@@ -88,7 +93,7 @@
     const a = b.dataset.a;
     if (a === 'dock') { if (drawMode && tool === 'd') setMode(false); else { drawMode = true; tool = 'd'; ui(); } if (window.MMApp) MMApp.sfx('click'); }
     else if (a === 'p' || a === 'e' || a === 'd') { tool = a; ui(); }
-    else if (a === 'undo') undo(); else if (a === 'clear') clear();
+    else if (a === 'done') setMode(false); else if (a === 'undo') undo(); else if (a === 'clear') clear();
   });
   document.addEventListener('keydown', e => {
     if (view !== 'play' || e.ctrlKey || e.metaKey || e.altKey || (e.target.matches && e.target.matches('input,textarea,select'))) return;

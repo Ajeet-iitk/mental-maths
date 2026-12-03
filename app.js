@@ -30,7 +30,7 @@
   const stageOf = L => (L <= 3 ? 'Shu' : L <= 7 ? 'Ha' : 'Ri');
 
   /* ================= content ================= */
-  const CATS = ['Core calculation', 'Speed tricks & number sense', 'Reasoning & logic', 'Memory, focus & visualisation', 'Samurai & sumo games'];
+  const CATS = ['Core calculation', 'Speed tricks & number sense', 'Reasoning & logic', 'Memory, focus & visualisation', 'Samurai & sumo games', 'Exam arena: fast and tough'];
   const MODES = [
     { id: 'add', n: 'Add & Subtract', i: '+', c: 0, d: 'Sums and differences growing from 1-digit to 4-digit, multi-term.', s: 'Fluent arithmetic frees working memory for harder problems.', how: 'Work the sum in your head, type the answer. Negative answers appear at higher levels (use the minus key).' },
     { id: 'mul', n: 'Multiply', i: '×', c: 0, d: 'Times tables to 20×20, then 2- and 3-digit products.', s: 'Retrieval practice (the testing effect) cements facts far better than re-reading.', how: 'Recall the product. Beyond the tables, split the number: 47 × 6 = 40×6 + 7×6.' },
@@ -53,10 +53,13 @@
   ];
   MODES.push(
     { id: 'katana', n: 'Katana Bamboo Cut', i: 'Kat', c: 4, d: 'Slash only the bamboo that equals the target. Spare the decoys.', s: 'Rapid mental evaluation with inhibition: act on matches and hold back on near-misses, like a swordsman judging a cut.', how: 'Bamboo stalks fly up with a sum on a paper tag. Swipe your blade across the ones that equal the number on the scroll. Cutting a wrong one costs a life. Five hits in a row trigger slow-motion Kiai focus.' },
-    { id: 'sumo', n: 'Sumo Dohyō Duel', i: 'Sum', c: 4, d: 'Out-calculate a wrestler and push him out of the ring. Climb from Jonokuchi to Yokozuna.', s: 'Speed and accuracy under a live opponent. Quick, correct answers build momentum; slow or wrong ones let him push you back.', how: 'Each correct answer drives your wrestler forward and quick ones push harder. Every few seconds the rival pushes back, and a wrong answer lets him in. Push him past the straw rope to win the bout. First to two bouts wins the match, and a win moves you up a rank.' }
+    { id: 'sumo', n: 'Sumo Dohyō Duel', i: 'Sum', c: 4, d: 'Out-calculate a wrestler and push him out of the ring. Climb from Jonokuchi to Yokozuna.', s: 'Speed and accuracy under a live opponent. Quick, correct answers build momentum; slow or wrong ones let him push you back.', how: 'Each correct answer drives your wrestler forward and quick ones push harder. Every few seconds the rival pushes back, and a wrong answer lets him in. Push him past the straw rope to win the bout. First to two bouts wins the match, and a win moves you up a rank.' },
+    { id: 'dash', n: 'Torii Gate Dash', i: 'Gat', c: 5, d: 'Torii gates rush at you down a three-lane road. Run through the one with the right answer before they pass.', s: 'Speed calculation under time pressure, like the quick-fire sections of competitive exams. Gaps between answers shrink as levels rise.', how: 'Read the sum at the top. Three gates rush toward you, each with a number. Tap the matching lane (or press 1, 2 or 3) before they reach you.' },
+    { id: 'tower', n: 'Daruma Tower Drop', i: 'Twr', c: 5, d: 'Knock out the bottom block of a growing tower by solving it. Every mistake lets the tower grow taller.', s: 'Sustained accuracy under rising pressure. Planning ahead from the preview of upcoming blocks trains multitasking.', how: 'Solve the bottom (red) block and pick its answer: it breaks and the tower drops. A new block is added every turn. If the tower passes 8 blocks it collapses.' },
+    { id: 'tenbin', n: 'Tenbin Balance', i: 'Ten', c: 5, d: 'Two calculations sit on a balance. Which side is heavier, or are they equal?', s: 'Quantity comparison is a staple of aptitude exams. It trains estimation first and exact checking second.', how: 'Work out both sides. Tap Left, Equal or Right (or press 1, 2, 3). The balance tips to show the truth.' }
   );
   const BY = Object.fromEntries(MODES.map(m => [m.id, m]));
-  const CUSTOM = new Set(['nback', 'focus', 'karuta', 'katana']);
+  const CUSTOM = new Set(['nback', 'focus', 'karuta', 'katana', 'dash', 'tower', 'tenbin']);
   const FORMATS = [
     { id: 'classic', n: 'Classic', d: 'Your round length & timer from Settings' },
     { id: 'sprint', n: 'Sprint', d: 'Beat the clock, as many as you can' },
@@ -281,6 +284,7 @@
     S.iv = setInterval(tick, 100); $('#tbar').classList.toggle('nb', CUSTOM.has(o.mode) && !S.total); $('#pDots').innerHTML = '';
     $('#sumoWrap').hidden = true; $('#sumoWrap').innerHTML = ''; document.body.classList.toggle('sumo-on', o.mode === 'sumo');
     if (o.mode === 'katana') return katanaStart();
+    if (o.mode === 'dash' || o.mode === 'tower' || o.mode === 'tenbin') return arStart();
     if (o.mode === 'sumo') { S.count = Infinity; S.perQ = 0; S.total = 0; S.pace = (o.t && o.t.p) || 1; return sumoStart(); }
     if (o.mode === 'nback') return nbStart();
     if (o.mode === 'focus') return focusStart();
@@ -620,12 +624,72 @@
     later(() => { if (s.wins >= 2 || s.losses >= 2) return end(); s.bout++; sumoBoutIntro(); }, 2700);
   }
 
+  /* ---- Exam Arena: Gate Dash (lanes), Daruma Tower (stack), Tenbin Scale (balance) ---- */
+  const arShuf = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
+  function arQ(L, pool) {
+    pool = pool || ['add', 'mul', 'sq', 'div', 'frac', 'mix'];
+    for (let k = 0; k < 80; k++) {
+      const q = MM.gen(pool[Math.floor(Math.random() * pool.length)], Math.min(10, L + (Math.random() < .3 ? 1 : 0))), a = Number(q.answer);
+      if (q.kind === 'num' && Number.isInteger(a) && String(q.prompt).length <= 24 && !/[<>=?]/.test(q.prompt)) return { p: String(q.prompt), a };
+    }
+    return { p: '12 × 12', a: 144 };
+  }
+  function arDecoys(a, n) {
+    const r = Math.max(1, Math.round(Math.abs(a) * .1)), t = String(Math.abs(a)), c = [1, -1, 2, -2, 10, -10, r, -r, 100, -100, 5, -5];
+    if (t.length > 1) { const sw = +(t.slice(0, -2) + t[t.length - 1] + t[t.length - 2]); c.push((a < 0 ? -sw : sw) - a); }
+    const s = new Set(); arShuf(c).forEach(d => { const v = a + d; if (d && v !== a && s.size < n && !(a >= 0 && v < 0)) s.add(v); });
+    for (let k = 3; s.size < n; k++) if (a + k !== a) s.add(a + k); return [...s];
+  }
+  const AR_MS = { dash: [7500, 550], tower: [10000, 750], tenbin: [7000, 500] }, AR_N = { dash: 12, tower: 16, tenbin: 14 };
+  const GATE = n => `<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M2 10q38 8 76 0v7q-38 8-76 0z" fill="#b5412d" stroke="#6e2418" stroke-width="2"/><path d="M12 24h56" stroke="#2d2118" stroke-width="5"/><rect x="14" y="24" width="8" height="40" fill="#c9402c"/><rect x="58" y="24" width="8" height="40" fill="#c9402c"/><text x="40" y="45" text-anchor="middle" font-size="17" font-weight="800" font-family="serif" fill="#2d2118">${n}</text></svg>`;
+  function arStart() {
+    S.dots = []; S.i = 0; S.count = AR_N[S.mode]; const m = AR_MS[S.mode]; S.ms = Math.round(m[0] - m[1] * (S.level - 1)) * (S.pace || 1);
+    if (S.mode === 'tower') S.tw = Array.from({ length: 4 }, () => arQ(S.level));
+    arTrial();
+  }
+  function arTrial() {
+    if (S.i >= S.count) return end();
+    S.locked = false; S.inputting = true; let c, body;
+    if (S.mode === 'dash') {
+      const q = arQ(S.level), opts = arShuf([q.a, ...arDecoys(q.a, 2)]); c = { opts, show: opts.map(String), ans: opts.indexOf(q.a), log: q.p };
+      customHud(`Gate ${S.i + 1} of ${S.count}`);
+      body = `<div class="ar-field ar-dash" id="qc"><div class="ar-q">${q.p}</div><div class="ar-road" style="--ms:${S.ms}ms"><i class="ar-fuji"></i>${opts.map((o, i) => `<div class="ar-gate" style="--d:${i - 1}">${GATE(o)}</div>`).join('')}<i class="ar-lane l0"></i><i class="ar-lane l2"></i></div></div>`;
+    } else if (S.mode === 'tower') {
+      const b = S.tw[0], opts = arShuf([b.a, ...arDecoys(b.a, 3)]); c = { opts, show: opts.map(String), ans: opts.indexOf(b.a), log: b.p };
+      customHud(`Block ${S.i + 1} of ${S.count} · tower ${S.tw.length}/8`);
+      body = `<div class="ar-field ar-tower ${S.tw.length >= 7 ? 'danger' : ''}" id="qc"><div class="ar-dead"></div><div class="ar-stack">${S.tw.map((x, i) => `<div class="ar-blk${i === 0 ? ' base' : ''}" style="--h:${(i * 47 + 8) % 360}"><b>${x.p}</b></div>`).join('')}</div><div class="ar-ground"></div></div>`;
+    } else {
+      const q1 = arQ(S.level), want = Math.random(), tol = Math.max(.04, .32 - .028 * S.level); let q2 = null, lit = false;
+      for (let k = 0; k < 70 && !q2; k++) { const t = arQ(S.level); if (want < .2 ? (t.a === q1.a && t.p !== q1.p) : (t.a !== q1.a && Math.abs(t.a - q1.a) <= Math.max(2, Math.abs(q1.a) * tol))) q2 = t; }
+      if (!q2) { q2 = want < .2 ? { p: String(q1.a), a: q1.a } : arQ(S.level); }
+      const d = q1.a === q2.a ? 1 : q1.a > q2.a ? 0 : 2; c = { opts: [0, 1, 2], show: ['Left is bigger', 'They are equal', 'Right is bigger'], ans: d, log: `${q1.p}  vs  ${q2.p}`, tilt: [-11, 0, 11][d] };
+      customHud(`Weigh ${S.i + 1} of ${S.count}`);
+      body = `<div class="ar-field ar-tenbin" id="qc"><svg viewBox="0 0 300 190" aria-hidden="true"><path d="M150 36v132M110 170h80" stroke="#4a3220" stroke-width="7" stroke-linecap="round"/><g class="ar-beam" id="tnBeam"><rect x="22" y="30" width="256" height="8" rx="4" fill="#8b6a45" stroke="#4a3220" stroke-width="2"/><g class="ar-pan"><path d="M40 38l-24 62h48z" fill="none" stroke="#6b5a45"/><rect x="2" y="98" width="76" height="12" rx="6" fill="#c99d63" stroke="#4a3220" stroke-width="2"/></g><g class="ar-pan"><path d="M260 38l-24 62h48z" fill="none" stroke="#6b5a45"/><rect x="222" y="98" width="76" height="12" rx="6" fill="#c99d63" stroke="#4a3220" stroke-width="2"/></g></g><circle cx="150" cy="34" r="8" fill="#b5412d" stroke="#6e2418" stroke-width="2"/></svg><div class="ar-side l"><b>${q1.p}</b></div><div class="ar-side r"><b>${q2.p}</b></div></div>`;
+    }
+    S.cur = c; const tok = S.qid = (S.qid || 0) + 1;
+    const lab = S.mode === 'tenbin' ? ['◀ Left', '＝ Equal', 'Right ▶'] : null;
+    $('#pArea').innerHTML = `${body}<div class="choices ar-opts n${c.opts.length}">${c.opts.map((o, i) => `<button data-ar="${i}"><small>${i + 1}</small>${lab ? lab[i] : o}</button>`).join('')}</div>${dotsHTML(S.count, S.dots)}`;
+    S.qStart = performance.now(); sfx('flash'); barSweep(S.ms); later(() => { if (S.qid === tok) arPick(-1); }, S.ms);
+  }
+  function arPick(i) {
+    if (!S || S.over || !S.inputting || S.locked) return; const c = S.cur; S.locked = true; S.inputting = false;
+    const ok = i === c.ans, t = (performance.now() - S.qStart) / 1000; S.dots[S.i] = ok ? 'ok' : 'bad';
+    $('#tfill').style.transition = 'none'; credit(ok, $('#qc'));
+    S.log.push({ p: c.log, you: i < 0 ? '(time up)' : c.show[i], ans: c.show[c.ans], ok, t, lvl: S.level });
+    $$('#pArea [data-ar]').forEach(b => { b.disabled = true; if (+b.dataset.ar === c.ans) b.classList.add('right'); else if (+b.dataset.ar === i) b.classList.add('wrong'); });
+    const f = $('#qc'); if (S.mode === 'tenbin') { const bm = $('#tnBeam'); if (bm) bm.style.transform = `rotate(${c.tilt}deg)`; }
+    if (S.mode === 'dash' && f) f.classList.add('stop');
+    if (S.mode === 'tower') { if (ok) { const bs = $('.ar-blk.base'); if (bs) bs.classList.add('brk'); S.tw.shift(); } S.tw.push(arQ(S.level)); if (S.tw.length > 8) { if (f) f.classList.add('fall'); toast('The tower collapsed!'); later(() => end(), 900); return; } }
+    later(() => { S.i++; arTrial(); }, ok ? 560 : 950);
+  }
+
   /* ---- input wiring ---- */
   $('#pArea').addEventListener('click', e => {
     if (!S) return; const b = e.target.closest('button,.bd'); if (!b) return;
     if (b.dataset.b) return sorClick(b);
     if (b.dataset.nb != null) return nbRespond(b.dataset.nb === '1');
     if (b.dataset.fg) return fgTap();
+    if (b.dataset.ar != null) return arPick(+b.dataset.ar);
     if (b.dataset.kc != null) return kcTap(b);
     if (b.dataset.k) return press(b.dataset.k);
     if (b.dataset.c != null && S.inputting) { const q = S.q; resolve(b.dataset.c === q.answer, b.dataset.c); return; }
@@ -637,6 +701,7 @@
     if (e.target.id === 'ans' && k !== 'Enter') return;
     if (S.mode === 'nback') { if (k === ' ' || k === 'm' || k === 'ArrowRight') { e.preventDefault(); nbRespond(true); } else if (k === 'n' || k === 'ArrowLeft') nbRespond(false); return; }
     if (S.mode === 'focus') { if (k === ' ' || k === 'Enter' || k === 'ArrowUp') { e.preventDefault(); fgTap(); } return; }
+    if (S.mode === 'dash' || S.mode === 'tower' || S.mode === 'tenbin') { const c = S.cur; if (!c) return; let i = /^[1-9]$/.test(k) ? +k - 1 : -1; if (S.mode !== 'tower') { if (k === 'ArrowLeft') i = 0; else if (k === 'ArrowRight') i = c.opts.length - 1; else if (k === 'ArrowDown' || k === '=') i = 1; } if (i >= 0 && i < c.opts.length) { e.preventDefault(); arPick(i); } return; }
     if (S.mode === 'karuta' || S.mode === 'katana') return;
     if (k === 'Enter' || (S.locked && k === ' ')) { e.preventDefault(); return press('ok'); }
     if (k === 'Escape') return;
@@ -658,7 +723,7 @@
   function endSilent() { if (S) { S.over = true; clearInterval(S.iv); S.tms.forEach(clearTimeout); if (S.kt) cancelAnimationFrame(S.kt.raf); } $('#sumoWrap').hidden = true; document.body.classList.remove('sumo-on'); BG.dim(false); }
 
   /* ================= finishing ================= */
-  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45], katana: [.8, .55] };
+  const THRESH = { nback: [.85, .6], focus: [.85, .65], karuta: [.7, .45], katana: [.8, .55], dash: [.8, .5], tower: [.8, .55], tenbin: [.8, .55] };
   function end(noView) {
     if (!S || S.over) return; endSilent();
     const n = S.log.length; if (!n) { W = null; return go('home'); }

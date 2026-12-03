@@ -88,11 +88,17 @@
     const sx = W * .8, sy = H * .3, r = W * .085;
     if (N) { const g = c.createRadialGradient(sx, sy, r * .5, sx, sy, r * 3); g.addColorStop(0, 'rgba(233,226,201,.4)'); g.addColorStop(1, 'rgba(233,226,201,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, r * 3, 0, 6.283); c.fill(); c.fillStyle = 'rgba(238,232,210,.95)'; c.beginPath(); c.arc(sx, sy, r * .8, 0, 6.283); c.fill(); }
     else { const g = c.createRadialGradient(sx, sy, r * .6, sx, sy, r * 2.6); g.addColorStop(0, 'rgba(224,85,60,.28)'); g.addColorStop(1, 'rgba(224,85,60,0)'); c.fillStyle = g; c.beginPath(); c.arc(sx, sy, r * 2.6, 0, 6.283); c.fill(); c.fillStyle = 'rgba(214,72,48,.78)'; c.beginPath(); c.arc(sx, sy, r, 0, 6.283); c.fill(); }
+    /* Mount Fuji with a snow cap and mist, behind the hills */
+    const fj = N ? ['rgba(40,52,92,.7)', 'rgba(210,220,240,.75)'] : ['rgba(88,106,150,.55)', 'rgba(255,255,255,.85)'];
+    c.fillStyle = fj[0]; c.beginPath(); c.moveTo(W * .28, H * .84); c.quadraticCurveTo(W * .5, H * .72, W * .6, H * .4); c.lineTo(W * .64, H * .4); c.quadraticCurveTo(W * .76, H * .72, W * 1.02, H * .84); c.fill();
+    c.fillStyle = fj[1]; c.beginPath(); c.moveTo(W * .6, H * .4); c.lineTo(W * .64, H * .4); c.lineTo(W * .685, H * .53); c.lineTo(W * .655, H * .5); c.lineTo(W * .63, H * .56); c.lineTo(W * .6, H * .5); c.lineTo(W * .57, H * .55); c.lineTo(W * .575, H * .52); c.closePath(); c.fill();
+    const mg = c.createLinearGradient(0, H * .66, 0, H * .86); mg.addColorStop(0, 'rgba(255,255,255,0)'); mg.addColorStop(1, N ? 'rgba(120,140,190,.25)' : 'rgba(255,255,255,.6)'); c.fillStyle = mg; c.fillRect(0, H * .66, W, H * .2);
     const hg = c.createLinearGradient(0, H * .65, 0, H); hg.addColorStop(0, N ? 'rgba(20,28,52,.6)' : 'rgba(90,105,150,.26)'); hg.addColorStop(1, N ? 'rgba(20,28,52,0)' : 'rgba(90,105,150,0)'); c.fillStyle = hg; c.beginPath(); c.moveTo(0, H); c.lineTo(0, H * .78); c.quadraticCurveTo(W * .25, H * .66, W * .5, H * .82); c.quadraticCurveTo(W * .78, H * .68, W, H * .8); c.lineTo(W, H); c.fill();
     const tx = W * .14, ty = H * .94, th = H * .2; c.strokeStyle = N ? 'rgba(190,80,64,.7)' : 'rgba(181,65,45,.85)'; c.fillStyle = c.strokeStyle; c.lineWidth = 3; c.beginPath(); c.moveTo(tx - th * .5, ty); c.lineTo(tx - th * .5, ty - th); c.moveTo(tx + th * .5, ty); c.lineTo(tx + th * .5, ty - th); c.stroke(); c.fillRect(tx - th * .72, ty - th * 1.08, th * 1.44, th * .12); c.fillRect(tx - th * .6, ty - th * .82, th * 1.2, th * .08);
     const L = { b: place(hB, 0, 0, W, H, 1.5), f: place(hF, 0, 0, W, H, 1.5), pts: homePts, off: [0, 0] };
     branch(L, rng(23), W * .3, H * 1.04, -Math.PI / 2 + .26, H * .21, Math.max(8, W * .024), 9, pal, false);
     branch(L, rng(37), W * .92, H * 1.04, -Math.PI / 2 - .34, H * .15, Math.max(6, W * .016), 8, pal, false);
+    branch(L, rng(51), W * .74, -H * .03, Math.PI / 2 + .35, H * .12, Math.max(4, W * .011), 6, pal, false);
     hB.style.transformOrigin = hF.style.transformOrigin = `${W * .3}px ${H * 1.04}px`;
   }
   function all() { drawDesk(); drawWM(); drawHomeTree(); }
