@@ -880,7 +880,7 @@
       ${sw('petals', 'Falling petals &amp; fireflies', 'Turn off on slower devices to save battery')}
       <div id="petalAmtRow" ${s.petals === false ? 'hidden' : ''}>${fld('Amount of falling petals', 'Fewer is calmer and lighter on battery; more makes a petal storm. Also sets leaves in summer and autumn, and snow in winter', `<input class="rng" type="range" min="10" max="300" step="10" data-s="petalAmt" value="${s.petalAmt || 100}" aria-label="Amount of falling petals">`)}</div>
       ${dd('season', 'Season', 'Auto follows the calendar: blossoms in spring, fireflies and a festival in summer, maple leaves in autumn, snow in winter', [['auto', 'Follow the calendar (default)'], ['spring', 'Spring · sakura'], ['summer', 'Summer · festival'], ['autumn', 'Autumn · maple'], ['winter', 'Winter · snow']])}
-      ${sw('deco', 'Japanese decorations', 'Paper lanterns, wind chime, koi, paper cranes and fireworks')}
+      ${sw('deco', 'Japanese decorations', 'Paper lanterns, wind chime, koi and fireworks')}
       ${sw('trees', 'Sakura trees &amp; page branch', 'The scenery beside and behind the notebook')}
       ${sw('pops', 'Score pop-ups', 'The floating +points after a correct answer')}
       ${sw('dots', 'Progress dots', 'The row of dots showing your place in a round')}

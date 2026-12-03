@@ -108,7 +108,7 @@ MIT: free to use, modify and share.
 ## Timers & traditional touches
 - **Choose your own timer** in every game's start sheet: round timer (1–10 min), per-question limit (5–60 s), sprint length, or bout pace for Sumo. Choices are remembered per game.
 - **Senko incense timer**: a burning stick with a glowing ember, rising smoke and ash that burns down as time runs out (turns red and flickers when low).
-- **Japanese decorations in motion** (Settings → Japanese decorations): swaying paper lanterns, a wind chime, koi swimming along the bottom, paper cranes gliding across, seigaiha wave rules under headings, and hanabi fireworks after a good round.
+- **Japanese decorations in motion** (Settings → Japanese decorations): swaying paper lanterns, a wind chime, koi swimming along the bottom, seigaiha wave rules under headings, and hanabi fireworks after a good round.
 
 ## Exam Arena (fast and tough)
 - **Torii Gate Dash**: three torii gates rush down a road toward you, each carrying a number. Pick the lane with the right answer before they pass.

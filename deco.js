@@ -1,4 +1,4 @@
-/* Mental Maths — traditional Japanese decorations in motion: paper lanterns, wind chime, koi, origami cranes, hanabi */
+/* Mental Maths — traditional Japanese decorations in motion: paper lanterns, wind chime, koi, hanabi */
 (function () {
   'use strict';
   const D = document, root = D.documentElement;
@@ -12,14 +12,6 @@
   el('<svg viewBox="0 0 90 130"><path d="M43 126h4M30 126h30l-4-22H34z" fill="#8a8d92" stroke="#4d5056" stroke-width="2"/><rect x="38" y="70" width="14" height="36" fill="#9a9da2" stroke="#4d5056" stroke-width="2"/><path d="M22 70h46l-4-10H26z" fill="#8a8d92" stroke="#4d5056" stroke-width="2"/><rect x="30" y="38" width="30" height="22" fill="#ffd77a" stroke="#4d5056" stroke-width="3" class="gl"/><path d="M45 38v22M30 49h30" stroke="#4d5056" stroke-width="2"/><path d="M12 38Q45 6 78 38z" fill="#8a8d92" stroke="#4d5056" stroke-width="2"/><path d="M16 36Q45 10 74 36Q60 28 45 27Q30 28 16 36z" fill="#fff"/><circle cx="45" cy="10" r="4" fill="#9a9da2" stroke="#4d5056"/><path d="M40 8Q45 -2 50 8z" fill="#fff"/></svg>', 'dc-ishi');
   const fills = [['#e8643a', '#f2ede0', '#e8643a'], ['#f2ede0', '#e8643a', '#2c2c34'], ['#d9a441', '#f2ede0', '#e8643a']];
   el(fills.map((f, i) => `<svg viewBox="0 0 120 50" class="ki k${i}"><path class="tl" d="M18 25C6 14 0 12 0 6c8 2 14 6 22 16 0 4 0 4 0 6C14 36 6 40 0 46c0-6 6-8 18-21z" fill="${f[0]}"/><path d="M14 25C34 6 76 4 104 22c6 3 6 3 0 6C76 46 34 44 14 25z" fill="${f[1]}" stroke="rgba(0,0,0,.18)"/><path d="M40 14c10-2 18 4 20 10-8 6-18 6-26 2 0-5 2-9 6-12z" fill="${f[2]}" opacity=".85"/><circle cx="100" cy="21" r="2" fill="#222"/></svg>`).join(''), 'dc-koi');
-  const crane = '<svg viewBox="0 0 60 40"><path d="M2 20L30 4l8 14 20-6-18 20-10-6-6 12-4-12z" fill="#f6efe0" stroke="#b7a98a" stroke-width="1.5"/><path d="M30 4l8 14-18 4z" fill="#e8c9b0"/></svg>';
-  function flyCrane() {
-    if (root.dataset.deco === 'off' || root.dataset.motion === 'reduce' || D.hidden) return;
-    const c = D.createElement('div'); c.className = 'dc-crane'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = crane;
-    c.style.top = (8 + Math.random() * 40) + 'vh'; c.style.animationDuration = (16 + Math.random() * 8) + 's'; D.body.appendChild(c); setTimeout(() => c.remove(), 26000);
-  }
-  setInterval(() => { if (root.dataset.season === 'summer' && !D.hidden) window.Hanabi.show(3); }, 45000); setTimeout(() => { if (root.dataset.season === 'summer') window.Hanabi.show(3); }, 4000);
-  setTimeout(flyCrane, 6000); setInterval(flyCrane, 32000);
   /* hanabi: fireworks for good rounds */
   const cv = D.createElement('canvas'); cv.id = 'hanabi'; cv.setAttribute('aria-hidden', 'true'); D.body.appendChild(cv); const g = cv.getContext('2d'); let ps = [], raf = 0;
   function size() { cv.width = innerWidth; cv.height = innerHeight; } size(); addEventListener('resize', size);
