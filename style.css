@@ -864,3 +864,6 @@ main{transition:background-color .8s}
 :root[data-season=winter] .dc-l{filter:hue-rotate(0deg)}
 :root[data-season=summer] .dc-l{display:none}
 @media (max-width:900px){.dc-fest{top:50px;height:42px;opacity:.9}.dc-ishi{width:46px;bottom:150px;left:2px}}
+.dockIc{display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--card);cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.35);transition:transform .15s}
+.dockIc:hover{transform:rotate(-8deg) scale(1.06)}.dockIc .dic{width:30px;height:21px}
+.dockIc.on{background:var(--shu);border-color:var(--shu2)}

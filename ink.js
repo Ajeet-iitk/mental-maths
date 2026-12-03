@@ -35,7 +35,7 @@
     const pb = $('#pdBtn'); if (pb) { pb.classList.toggle('on', drawMode); pb.setAttribute('aria-pressed', drawMode); }
     const bar = $('#pdBar'); if (bar) bar.hidden = !(view === 'play' && drawMode);
     $$('#pdBar [data-a="p"],#pdBar [data-a="e"],#pdBar [data-a="d"]').forEach(b => b.classList.toggle('ghost', b.dataset.a !== tool));
-    const dock = $('#pencilDock'); if (dock) { dock.hidden = view === 'play' || (!hasInk() && !dusterOn); const l = $('#dockLbl'); if (l) l.textContent = dusterOn ? 'Put the duster down' : 'Pick up duster'; const b = dock.querySelector('button'); if (b) b.classList.toggle('on', dusterOn); }
+    const dock = $('#pencilDock'); if (dock) { dock.hidden = view === 'play' || (!hasInk() && !dusterOn); const b = dock.querySelector('button'); if (b) { b.classList.toggle('on', dusterOn); b.title = dusterOn ? 'Put the duster down' : 'Pick up the duster'; b.setAttribute('aria-label', b.title); b.setAttribute('aria-pressed', dusterOn); } }
   }
   function setMode(on) { drawMode = on; if (!on) tool = 'p'; ui(); }
   function clear() { strokes = []; cur = null; redraw(); ui(); }
@@ -47,7 +47,7 @@
   const tools = document.createElement('div'); tools.id = 'penTools'; tools.className = 'pdbar'; tools.innerHTML = '<button class="btn small" data-a="p">Pencil</button><button class="btn small ghost dstbtn" data-a="d">' + DUSTER + '<span>Duster</span></button><button class="btn small ghost" data-a="undo">Undo</button><button class="btn small ghost" data-a="clear">Clear</button><button class="btn small ghost" data-a="done">Done</button>'; document.body.appendChild(tools);
   fab.addEventListener('click', () => { setMode(!drawMode); if (window.MMApp) MMApp.sfx('click'); });
   const dock = document.createElement('div'); dock.id = 'pencilDock'; dock.hidden = true;
-  dock.innerHTML = '<button class="btn ghost small dstbtn" data-a="dock" aria-label="Pick up the duster to rub out pencil marks">' + DUSTER + '<span id="dockLbl">Pick up duster</span></button>'; document.body.appendChild(dock);
+  dock.innerHTML = '<button class="dockIc" data-a="dock" aria-label="Pick up the duster to rub out pencil marks" title="Duster">' + DUSTER + '</button>'; document.body.appendChild(dock);
 
   /* ---- drawing & dusting ---- */
   const pt = e => [e.pageX, e.pageY];
